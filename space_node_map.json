@@ -1,0 +1,553 @@
+{
+ "schema": "szl.spaces.space-node-map/v1",
+ "feed_schema": "szl.spaces.receipt-feed/v1.1",
+ "generated_by": "Rikuy executor (draft, box-local; no Space edited, nothing published)",
+ "spaces_listed_from": {
+  "url": "https://huggingface.co/api/spaces?author=SZLHOLDINGS&limit=1000",
+  "capture": "inputs/spaces_anon.json",
+  "sha256": "84330269c601a069db880ad933dbffaad244cc42691995270654520a1aed0206",
+  "count": 76,
+  "note": "Anonymous read: public Spaces only. Private SZLHOLDINGS Spaces, if any, are not listed here (count UNKNOWN)."
+ },
+ "rules": [
+  "Map only when the Space's subject and the figures it shows are evidenced (Inti EVIDENCE-MAP or the Space's own source).",
+  "Otherwise mapping_status=UNMAPPED.",
+  "Public Spaces are mapped only to nodes present in the public v1.1 feed."
+ ],
+ "spaces": [
+  {
+   "space": "SZLHOLDINGS/a11oy",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/a11oy-factory",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/abstention-receipt-wall",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/agents-studio",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/anatomy",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "3D organ map; HUD figures (locked-proven, sorries, declarations) have no node in this feed."
+  },
+  {
+   "space": "SZLHOLDINGS/ayllu",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/counsel",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/counsel-assurance",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/curation-atlas",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/david-leads",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/estate-gardener",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/estate-holo",
+   "mapping_status": "MAPPED",
+   "nodes": [
+    {
+     "node_id": "estate_public_inventory",
+     "value_names": [
+      "public_models",
+      "public_datasets",
+      "public_spaces"
+     ]
+    }
+   ],
+   "basis": "Inti EVIDENCE-MAP #8-#9: 'estate nodes' chip from a live Hub models+spaces pull."
+  },
+  {
+   "space": "SZLHOLDINGS/eternal-auditor",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/finance",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/foundation-confirmation-v2",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/frontier-console",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/frontier-showcase",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/gdw-frontier",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/governed-agent-bench",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/governed-receipt-verifier",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/holographic-unify",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/khipu-hologram",
+   "mapping_status": "MAPPED",
+   "nodes": [
+    {
+     "node_id": "khipu_embedded_receipts",
+     "value_names": [
+      "embedded_receipts",
+      "embedded_byte_equal_to_source",
+      "embedded_byte_mismatch"
+     ]
+    },
+    {
+     "node_id": "receipt_counts",
+     "value_names": [
+      "receipts_folder_json_files",
+      "mesh_salad_worker_receipts_12hex"
+     ]
+    }
+   ],
+   "basis": "Inti EVIDENCE-MAP #6-#7: page draws 11 receipts embedded from frontier-54-runs mesh/salad-*.json; public mesh holds 2,423."
+  },
+  {
+   "space": "SZLHOLDINGS/khipu-playground",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/khipu-proof-loom",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/khipu-yachay",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/killinchu",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/living-anatomy",
+   "mapping_status": "MAPPED",
+   "nodes": [
+    {
+     "node_id": "mesh_registry",
+     "value_names": [
+      "mesh_nodes",
+      "live_nodes",
+      "generated_utc"
+     ]
+    },
+    {
+     "node_id": "receipt_counts",
+     "value_names": [
+      "receipts_folder_json_files",
+      "mesh_salad_worker_receipts_12hex"
+     ]
+    },
+    {
+     "node_id": "brain_cycle_1",
+     "value_names": [
+      "battery",
+      "battery_verdict",
+      "joules_measured",
+      "battery_probes_listed"
+     ]
+    }
+   ],
+   "basis": "Inti EVIDENCE-MAP #10-#13: page shows 'receipts in the public chain' (419), 'mesh nodes' (349) and brain battery / joules from frontier-54-runs."
+  },
+  {
+   "space": "SZLHOLDINGS/llm-router-live",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/lyte",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/measured-honesty-census",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/newton-trust-upgrade",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/nexus",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/oac-system-health-lab",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/prove-it",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/puriq-markets",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/sentra",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-atelier",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-bench-suite",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-brand-campaign",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-chief-engineer",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-command-center",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-command-lab",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-constellation",
+   "mapping_status": "MAPPED",
+   "nodes": [
+    {
+     "node_id": "estate_public_inventory",
+     "value_names": [
+      "public_models",
+      "public_datasets",
+      "public_spaces"
+     ]
+    }
+   ],
+   "basis": "Inti EVIDENCE-MAP #24: /api/atlas/public counts match the Hub listings (spaces/models/datasets)."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-cram-demo",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-cyber-shield",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-dream-architect",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-energy-hologram",
+   "mapping_status": "MAPPED",
+   "nodes": [
+    {
+     "node_id": "energy_salad_4090_leg",
+     "value_names": [
+      "joules_measured",
+      "joules_per_token",
+      "avg_watts",
+      "provider"
+     ]
+    },
+    {
+     "node_id": "energy_a6000_leg_historical",
+     "value_names": [
+      "joules_measured",
+      "joules_per_token",
+      "avg_watts",
+      "provider"
+     ]
+    }
+   ],
+   "basis": "Inti EVIDENCE-MAP #14-#17: headline cards read joules_measured from frontier-54-runs benchmark/ legs (currently resolves to the 0 J a6000 leg)."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-energy-ledger",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "Energy ledger with its own data/receipts.jsonl; not confirmed to read the frontier-54-runs benchmark legs."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-forge-lab",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-foundation-confirmation",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-frontier",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-frontier-deck",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-infra-warden",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-khipu",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-marketing",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-marketing-1-1",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-model-inference-lab",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-muhu-frontier",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-provenance-pitch",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-receipt-constellation",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "Receipt-chain graph, but its named source SZLHOLDINGS/wave-logs is 401 anonymously and none of its node SHAs are in frontier-54-runs receipts-index (Inti #1-#4). Not mapped to receipt_counts."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-receipts-chain",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "Receipt chain subject, but no evidence of which feed nodes it shows."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-research-council",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-router-control",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-science-gate-studio",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-second-brain",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-seismic-review",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szl-typesafe-triage",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/szlholdings-si",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/terra",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/terra-assurance",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/the-grid",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/training-ledger-explorer",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/truth-router",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/vertical-services",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/wink-observatory",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  },
+  {
+   "space": "SZLHOLDINGS/yarqa",
+   "mapping_status": "UNMAPPED",
+   "nodes": [],
+   "basis": "No evidence tying this Space's subject to a feed node."
+  }
+ ]
+}

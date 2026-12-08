@@ -1,0 +1,22 @@
+{
+ "artifacts": [
+  ".gitattributes",
+  "Dockerfile",
+  "README.md",
+  "app.py",
+  "assets",
+  "assets/szl-card",
+  "assets/szl-card/mesh-receipts.svg",
+  "assets/szl-card/org-context.svg",
+  "index.html",
+  "tests",
+  "tests/test_holo3d_contract.py"
+ ],
+ "generated_utc": "2026-11-26T23:34:57Z",
+ "head": "d9ab20015a7ec15eddef1c05c01bd4c27d877236",
+ "kind": "space",
+ "renderer": "device stdlib fibonacci-axon v11",
+ "repo": "SZLHOLDINGS/estate-holo",
+ "schema": "szl-holo-card/v1.1-ds-sp",
+ "sig_namespace": "file"
+}

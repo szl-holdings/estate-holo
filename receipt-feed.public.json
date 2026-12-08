@@ -1,0 +1,736 @@
+{
+ "build_visibility": "public",
+ "dropped_source_count": 8,
+ "edges": [
+  {
+   "from": "khipu_embedded_receipts",
+   "relation": "part_of",
+   "source_id": "khipu_hologram_index",
+   "to": "receipt_counts"
+  }
+ ],
+ "freshness_policy": {
+  "hub_observation_s": 86400,
+  "immutable_receipt_s": 7776000,
+  "live_state_registry_s": 604800
+ },
+ "generated_at": "2026-12-04T05:13:43Z",
+ "generator": "Rikuy executor build_feed_v1_1.py (draft, box-local, no upload, no Space edit)",
+ "honesty": {
+  "evidence_levels": [
+   "MEASURED",
+   "REPORTED",
+   "UNKNOWN",
+   "UNAVAILABLE"
+  ],
+  "rules": [
+   "Every value names a source pinned by sha256.",
+   "Missing source, sha mismatch or synthetic receipt -> node UNAVAILABLE, values null.",
+   "MEASURED = computed by a checker/solver/kernel and recorded in the receipt, or recomputed here by the independent checker.",
+   "REPORTED = stated in a receipt without an independent re-check in this feed.",
+   "No public arena rankings; no LIVE badge without a receipt.",
+   "display is the exact UI text. It is UNKNOWN wherever v1 used UNAVAILABLE, and for STALE, INVALID or MISMATCH. The machine reason is in reason.",
+   "Freshness: observed_at (embedded timestamp, else Hub last commit, else capture time) older than max_age_s -> source STALE; its values display UNKNOWN and are never MEASURED.",
+   "Energy <= 0 (J, W, kWh) on a receipt whose run did work is a dead meter: value INVALID, display UNKNOWN, never zero.",
+   "Embedded copies are compared byte for byte with the source file; mismatch -> MISMATCH, display UNKNOWN.",
+   "Hub tree listings are pinned to a revision sha plus listing_sha256 over the sorted fully paginated paths. Drifting Hub listings are per-build observations, evidence REPORTED.",
+   "A public build drops every source that is not visibility=public, plus nodes and edges that depend on it, and records only dropped_source_count."
+  ]
+ },
+ "layout": {
+  "algorithm": "client-side procedural",
+  "label": "ILLUSTRATIVE LAYOUT - not a measured topology"
+ },
+ "nodes": [
+  {
+   "display": "UNKNOWN",
+   "id": "mesh_registry",
+   "kind": "group",
+   "label": "Estate mesh registry (szl.mesh/v6)",
+   "reason": "SOURCE_STALE",
+   "status": "STALE",
+   "values": [
+    {
+     "display": "UNKNOWN",
+     "evidence": "UNKNOWN",
+     "json_pointer": "/counts/total_organs",
+     "name": "mesh_nodes",
+     "reason": "SOURCE_STALE",
+     "recorded_value": 349,
+     "source_id": "f54_mesh_registry",
+     "value": null
+    },
+    {
+     "display": "UNKNOWN",
+     "evidence": "UNKNOWN",
+     "json_pointer": "/counts/live_nodes",
+     "name": "live_nodes",
+     "reason": "SOURCE_STALE",
+     "recorded_value": 37,
+     "source_id": "f54_mesh_registry",
+     "value": null
+    },
+    {
+     "display": "UNKNOWN",
+     "evidence": "UNKNOWN",
+     "json_pointer": "/generated_utc",
+     "name": "generated_utc",
+     "reason": "SOURCE_STALE",
+     "recorded_value": "2026-11-09T04:48:35Z",
+     "source_id": "f54_mesh_registry",
+     "value": null
+    }
+   ],
+   "vertical": "estate"
+  },
+  {
+   "display": "OK",
+   "id": "energy_salad_4090_leg",
+   "kind": "benchmark",
+   "label": "Energy: SaladCloud 4090 leg",
+   "reason": null,
+   "status": "OK",
+   "values": [
+    {
+     "display": "3383860.2",
+     "evidence": "REPORTED",
+     "json_pointer": "/energy/joules_measured",
+     "name": "joules_measured",
+     "reason": null,
+     "source_id": "f54_benchmark_4090_leg",
+     "unit": "J",
+     "value": 3383860.2
+    },
+    {
+     "display": "0.0258",
+     "evidence": "REPORTED",
+     "json_pointer": "/energy/joules_per_token",
+     "name": "joules_per_token",
+     "reason": null,
+     "source_id": "f54_benchmark_4090_leg",
+     "unit": "J",
+     "value": 0.0258
+    },
+    {
+     "display": "272.0",
+     "evidence": "REPORTED",
+     "json_pointer": "/energy/avg_watts",
+     "name": "avg_watts",
+     "reason": null,
+     "source_id": "f54_benchmark_4090_leg",
+     "unit": "W",
+     "value": 272.0
+    },
+    {
+     "display": "SaladCloud",
+     "evidence": "REPORTED",
+     "json_pointer": "/provider",
+     "name": "provider",
+     "reason": null,
+     "source_id": "f54_benchmark_4090_leg",
+     "value": "SaladCloud"
+    }
+   ],
+   "vertical": "energy"
+  },
+  {
+   "display": "UNKNOWN",
+   "id": "energy_a6000_leg_historical",
+   "kind": "benchmark",
+   "label": "Energy: historical A6000 leg",
+   "reason": "NON_PHYSICAL_ZERO_ENERGY",
+   "status": "INVALID",
+   "values": [
+    {
+     "display": "UNKNOWN",
+     "evidence": "UNKNOWN",
+     "json_pointer": "/energy/joules_measured",
+     "name": "joules_measured",
+     "reason": "NON_PHYSICAL_ZERO_ENERGY",
+     "recorded_value": 0.0,
+     "source_id": "f54_benchmark_a6000_leg",
+     "unit": "J",
+     "value": null
+    },
+    {
+     "display": "UNKNOWN",
+     "evidence": "UNKNOWN",
+     "json_pointer": "/energy/joules_per_token",
+     "name": "joules_per_token",
+     "reason": "NON_PHYSICAL_ZERO_ENERGY",
+     "recorded_value": 0.0,
+     "source_id": "f54_benchmark_a6000_leg",
+     "unit": "J",
+     "value": null
+    },
+    {
+     "display": "UNKNOWN",
+     "evidence": "UNKNOWN",
+     "json_pointer": "/energy/avg_watts",
+     "name": "avg_watts",
+     "reason": "NON_PHYSICAL_ZERO_ENERGY",
+     "recorded_value": 0.0,
+     "source_id": "f54_benchmark_a6000_leg",
+     "unit": "W",
+     "value": null
+    },
+    {
+     "display": "MassedCompute A6000",
+     "evidence": "REPORTED",
+     "json_pointer": "/provider",
+     "name": "provider",
+     "reason": null,
+     "source_id": "f54_benchmark_a6000_leg",
+     "value": "MassedCompute A6000"
+    }
+   ],
+   "vertical": "energy"
+  },
+  {
+   "display": "OK",
+   "id": "brain_cycle_1",
+   "kind": "benchmark",
+   "label": "Brain cycle-1 battery receipt",
+   "reason": null,
+   "status": "OK",
+   "values": [
+    {
+     "display": "0/6",
+     "evidence": "REPORTED",
+     "json_pointer": "/battery",
+     "name": "battery",
+     "reason": null,
+     "source_id": "f54_receipts_brain_cycle_1",
+     "value": "0/6"
+    },
+    {
+     "display": "FAIL",
+     "evidence": "REPORTED",
+     "json_pointer": "/battery/verdict",
+     "name": "battery_verdict",
+     "reason": null,
+     "source_id": "f54_receipts_brain_cycle_1",
+     "value": "FAIL"
+    },
+    {
+     "display": "250242.2",
+     "evidence": "REPORTED",
+     "json_pointer": "/joules_measured",
+     "name": "joules_measured",
+     "note": "receipt energy_state=MEASURED",
+     "reason": null,
+     "source_id": "f54_receipts_brain_cycle_1",
+     "unit": "J",
+     "value": 250242.2
+    },
+    {
+     "display": "10",
+     "evidence": "REPORTED",
+     "json_pointer": "/battery/probes",
+     "name": "battery_probes_listed",
+     "note": "receipt says battery.of=6 but lists 10 probes",
+     "reason": null,
+     "source_id": "f54_receipts_brain_cycle_1",
+     "value": 10
+    }
+   ],
+   "vertical": "brain"
+  },
+  {
+   "display": "OK",
+   "id": "receipt_counts",
+   "kind": "dataset",
+   "label": "Public receipt counts (pinned tree listing)",
+   "reason": null,
+   "status": "OK",
+   "values": [
+    {
+     "display": "419",
+     "evidence": "REPORTED",
+     "json_pointer": null,
+     "name": "receipts_folder_json_files",
+     "note": "count over fully paginated tree at revision 7d9e4371",
+     "reason": null,
+     "source_id": "f54_tree_listing",
+     "value": 419
+    },
+    {
+     "display": "2423",
+     "evidence": "REPORTED",
+     "json_pointer": null,
+     "name": "mesh_salad_worker_receipts_12hex",
+     "note": "top-level mesh/salad-<12hex>.json at revision 7d9e4371",
+     "reason": null,
+     "source_id": "f54_tree_listing",
+     "value": 2423
+    }
+   ],
+   "vertical": "receipts"
+  },
+  {
+   "display": "OK",
+   "id": "estate_public_inventory",
+   "kind": "dataset",
+   "label": "Public SZLHOLDINGS Hub inventory",
+   "reason": null,
+   "status": "OK",
+   "values": [
+    {
+     "display": "91",
+     "evidence": "REPORTED",
+     "json_pointer": null,
+     "name": "public_models",
+     "note": "Hub listing metadata, not a receipt; anonymous read sees public repos only",
+     "reason": null,
+     "source_id": "hub_models_szlholdings",
+     "value": 91
+    },
+    {
+     "display": "170",
+     "evidence": "REPORTED",
+     "json_pointer": null,
+     "name": "public_datasets",
+     "note": "Hub listing metadata, not a receipt; anonymous read sees public repos only",
+     "reason": null,
+     "source_id": "hub_datasets_szlholdings",
+     "value": 170
+    },
+    {
+     "display": "76",
+     "evidence": "REPORTED",
+     "json_pointer": null,
+     "name": "public_spaces",
+     "note": "Hub listing metadata, not a receipt; anonymous read sees public repos only",
+     "reason": null,
+     "source_id": "hub_spaces_szlholdings",
+     "value": 76
+    }
+   ],
+   "vertical": "estate"
+  },
+  {
+   "display": "UNKNOWN",
+   "id": "khipu_embedded_receipts",
+   "kind": "artifact",
+   "label": "khipu-hologram embedded receipts vs Hub source files",
+   "reason": "EMBEDDED_COPY_MISMATCH",
+   "status": "MISMATCH",
+   "values": [
+    {
+     "display": "11",
+     "evidence": "REPORTED",
+     "json_pointer": null,
+     "name": "embedded_receipts",
+     "reason": null,
+     "source_id": "khipu_hologram_index",
+     "value": 11
+    },
+    {
+     "display": "3",
+     "evidence": "MEASURED",
+     "json_pointer": null,
+     "name": "embedded_byte_equal_to_source",
+     "note": "byte-for-byte sha256 comparison",
+     "reason": null,
+     "source_id": "khipu_hologram_index",
+     "value": 3
+    },
+    {
+     "display": "8",
+     "evidence": "MEASURED",
+     "json_pointer": null,
+     "name": "embedded_byte_mismatch",
+     "reason": null,
+     "source_id": "khipu_hologram_index",
+     "value": 8
+    },
+    {
+     "display": "UNKNOWN",
+     "evidence": "UNKNOWN",
+     "json_pointer": null,
+     "name": "copy:salad-f87e2e484d95.json",
+     "note": "embedded af7e9b2bb83e vs source 504a180e02bd",
+     "reason": "EMBEDDED_COPY_MISMATCH",
+     "recorded_value": "MISMATCH",
+     "source_id": "khipu_hologram_index",
+     "value": null
+    },
+    {
+     "display": "OK",
+     "evidence": "MEASURED",
+     "json_pointer": null,
+     "name": "copy:salad-0027da4efa43.json",
+     "note": "embedded 46d8b8c26dd0 vs source 46d8b8c26dd0",
+     "reason": null,
+     "source_id": "khipu_hologram_index",
+     "value": "OK"
+    },
+    {
+     "display": "OK",
+     "evidence": "MEASURED",
+     "json_pointer": null,
+     "name": "copy:salad-ff4176228941.json",
+     "note": "embedded 5031df22c90e vs source 5031df22c90e",
+     "reason": null,
+     "source_id": "khipu_hologram_index",
+     "value": "OK"
+    },
+    {
+     "display": "UNKNOWN",
+     "evidence": "UNKNOWN",
+     "json_pointer": null,
+     "name": "copy:salad-f6a5f9c96459.json",
+     "note": "embedded 8a031fe1dc9d vs source 5f610ea36d25; equal after \\u2014 unescape",
+     "reason": "EMBEDDED_COPY_MISMATCH",
+     "recorded_value": "MISMATCH",
+     "source_id": "khipu_hologram_index",
+     "value": null
+    },
+    {
+     "display": "UNKNOWN",
+     "evidence": "UNKNOWN",
+     "json_pointer": null,
+     "name": "copy:salad-f6fee44a61a0.json",
+     "note": "embedded 461142049575 vs source 6d44d74a9149; equal after \\u2014 unescape",
+     "reason": "EMBEDDED_COPY_MISMATCH",
+     "recorded_value": "MISMATCH",
+     "source_id": "khipu_hologram_index",
+     "value": null
+    },
+    {
+     "display": "UNKNOWN",
+     "evidence": "UNKNOWN",
+     "json_pointer": null,
+     "name": "copy:salad-fb3accf5d1b8.json",
+     "note": "embedded 8f5aa14eda34 vs source 1ca1fbb5ab6e; equal after \\u2014 unescape",
+     "reason": "EMBEDDED_COPY_MISMATCH",
+     "recorded_value": "MISMATCH",
+     "source_id": "khipu_hologram_index",
+     "value": null
+    },
+    {
+     "display": "UNKNOWN",
+     "evidence": "UNKNOWN",
+     "json_pointer": null,
+     "name": "copy:salad-00a4b23d3a6f.json",
+     "note": "embedded 83690a6750e6 vs source 37ae8d474ca0; equal after \\u2014 unescape",
+     "reason": "EMBEDDED_COPY_MISMATCH",
+     "recorded_value": "MISMATCH",
+     "source_id": "khipu_hologram_index",
+     "value": null
+    },
+    {
+     "display": "UNKNOWN",
+     "evidence": "UNKNOWN",
+     "json_pointer": null,
+     "name": "copy:salad-003095b7c5b2.json",
+     "note": "embedded 0dce0327b5ab vs source da7e1af44d00; equal after \\u2014 unescape",
+     "reason": "EMBEDDED_COPY_MISMATCH",
+     "recorded_value": "MISMATCH",
+     "source_id": "khipu_hologram_index",
+     "value": null
+    },
+    {
+     "display": "OK",
+     "evidence": "MEASURED",
+     "json_pointer": null,
+     "name": "copy:salad-009e70eb17e1.json",
+     "note": "embedded e34605d33a19 vs source e34605d33a19",
+     "reason": null,
+     "source_id": "khipu_hologram_index",
+     "value": "OK"
+    },
+    {
+     "display": "UNKNOWN",
+     "evidence": "UNKNOWN",
+     "json_pointer": null,
+     "name": "copy:salad-003a88092fa5.json",
+     "note": "embedded c25690199729 vs source e36b7770753c; equal after \\u2014 unescape",
+     "reason": "EMBEDDED_COPY_MISMATCH",
+     "recorded_value": "MISMATCH",
+     "source_id": "khipu_hologram_index",
+     "value": null
+    },
+    {
+     "display": "UNKNOWN",
+     "evidence": "UNKNOWN",
+     "json_pointer": null,
+     "name": "copy:salad-0021b78692cb.json",
+     "note": "embedded f7b8705a532c vs source d3b38b9ed5aa; equal after \\u2014 unescape",
+     "reason": "EMBEDDED_COPY_MISMATCH",
+     "recorded_value": "MISMATCH",
+     "source_id": "khipu_hologram_index",
+     "value": null
+    }
+   ],
+   "vertical": "receipts"
+  }
+ ],
+ "schema": "szl.spaces.receipt-feed/v1.1",
+ "sources": [
+  {
+   "age_s": 2161509,
+   "freshness": "STALE",
+   "max_age_s": 604800,
+   "observed_at": "2026-11-09T04:48:35Z",
+   "observed_at_basis": "embedded_timestamp",
+   "origin_url": "https://huggingface.co/datasets/SZLHOLDINGS/frontier-54-runs/resolve/7d9e4371c835653992f167e4ce9c497fb4d24bb1/mesh/mesh.json",
+   "path": "https://huggingface.co/datasets/SZLHOLDINGS/frontier-54-runs/resolve/7d9e4371c835653992f167e4ce9c497fb4d24bb1/mesh/mesh.json",
+   "pin_mode": "fixed_sha256",
+   "reason": "SOURCE_STALE",
+   "receipt_schema": "szl.mesh/v6",
+   "sha256": "c2bd0b31ea349405e4b7f191fc0b10e92a00af34f8771f8815fb4e1e450f6aec",
+   "source_id": "f54_mesh_registry",
+   "source_kind": "file",
+   "status": "STALE",
+   "visibility": "public"
+  },
+  {
+   "age_s": 2053119,
+   "freshness": "FRESH",
+   "max_age_s": 7776000,
+   "observed_at": "2026-11-10T10:55:05Z",
+   "observed_at_basis": "embedded_timestamp",
+   "origin_url": "https://huggingface.co/datasets/SZLHOLDINGS/frontier-54-runs/resolve/7d9e4371c835653992f167e4ce9c497fb4d24bb1/benchmark/4090-leg.json",
+   "path": "https://huggingface.co/datasets/SZLHOLDINGS/frontier-54-runs/resolve/7d9e4371c835653992f167e4ce9c497fb4d24bb1/benchmark/4090-leg.json",
+   "pin_mode": "fixed_sha256",
+   "reason": null,
+   "receipt_schema": "szl.gpu-mesh-benchmark/v1",
+   "sha256": "daabeefc511323ed1d90f3b85d87481b875689afbf61b3bbfc9acb3049fe602d",
+   "source_id": "f54_benchmark_4090_leg",
+   "source_kind": "file",
+   "status": "OK",
+   "visibility": "public"
+  },
+  {
+   "age_s": 2152244,
+   "freshness": "FRESH",
+   "max_age_s": 7776000,
+   "observed_at": "2026-11-09T07:23:00Z",
+   "observed_at_basis": "embedded_timestamp",
+   "origin_url": "https://huggingface.co/datasets/SZLHOLDINGS/frontier-54-runs/resolve/7d9e4371c835653992f167e4ce9c497fb4d24bb1/benchmark/a6000-leg.json",
+   "path": "https://huggingface.co/datasets/SZLHOLDINGS/frontier-54-runs/resolve/7d9e4371c835653992f167e4ce9c497fb4d24bb1/benchmark/a6000-leg.json",
+   "pin_mode": "fixed_sha256",
+   "reason": null,
+   "receipt_schema": "szl.gpu-mesh-benchmark/v1",
+   "sha256": "d4bb9ea196c31b5fa02c1c2f433b49cb4653fecdfa5ffaa15723d5cafcfdd215",
+   "source_id": "f54_benchmark_a6000_leg",
+   "source_kind": "file",
+   "status": "OK",
+   "visibility": "public"
+  },
+  {
+   "age_s": 2047282,
+   "freshness": "FRESH",
+   "max_age_s": 7776000,
+   "observed_at": "2026-11-10T12:32:22Z",
+   "observed_at_basis": "hub_last_commit",
+   "origin_url": "https://huggingface.co/datasets/SZLHOLDINGS/frontier-54-runs/resolve/7d9e4371c835653992f167e4ce9c497fb4d24bb1/receipts/brain-cycle-1.json",
+   "path": "https://huggingface.co/datasets/SZLHOLDINGS/frontier-54-runs/resolve/7d9e4371c835653992f167e4ce9c497fb4d24bb1/receipts/brain-cycle-1.json",
+   "pin_mode": "fixed_sha256",
+   "reason": null,
+   "receipt_schema": "szl.brain/v3",
+   "sha256": "0b0b8e95df7c1d28b959fc9e9f3e719e148f8e0997299637a93a5fb87db06970",
+   "source_id": "f54_receipts_brain_cycle_1",
+   "source_kind": "file",
+   "status": "OK",
+   "visibility": "public"
+  },
+  {
+   "age_s": 301,
+   "freshness": "FRESH",
+   "listing": {
+    "canonicalization": "UTF-8; unique paths; sorted by Unicode code point; LF-separated; trailing LF",
+    "entry_count": 16377,
+    "listing_complete": true,
+    "listing_sha256": "d835c07dd34b5698fe1f2ee4d77733cfd12d0b2185a3f4ea64c3fac7d148612f",
+    "pages_followed": 17,
+    "repo": "SZLHOLDINGS/frontier-54-runs",
+    "repo_type": "dataset",
+    "revision": "7d9e4371c835653992f167e4ce9c497fb4d24bb1"
+   },
+   "max_age_s": 7776000,
+   "observed_at": "2026-12-04T05:08:42Z",
+   "observed_at_basis": "capture_manifest",
+   "origin_url": "https://huggingface.co/api/datasets/SZLHOLDINGS/frontier-54-runs/tree/7d9e4371c835653992f167e4ce9c497fb4d24bb1?recursive=true",
+   "path": "https://huggingface.co/api/datasets/SZLHOLDINGS/frontier-54-runs/tree/7d9e4371c835653992f167e4ce9c497fb4d24bb1?recursive=true",
+   "pin_mode": "revision_plus_listing_sha256",
+   "reason": null,
+   "receipt_schema": null,
+   "sha256": "d835c07dd34b5698fe1f2ee4d77733cfd12d0b2185a3f4ea64c3fac7d148612f",
+   "source_id": "f54_tree_listing",
+   "source_kind": "hub_tree_listing",
+   "status": "OK",
+   "visibility": "public"
+  },
+  {
+   "age_s": 313,
+   "freshness": "FRESH",
+   "max_age_s": 86400,
+   "observed_at": "2026-12-04T05:08:30Z",
+   "observed_at_basis": "capture_manifest",
+   "origin_url": "https://huggingface.co/api/spaces?author=SZLHOLDINGS&limit=1000",
+   "path": "https://huggingface.co/api/spaces?author=SZLHOLDINGS&limit=1000",
+   "pin_mode": "per_build_observation",
+   "reason": null,
+   "receipt_schema": null,
+   "sha256": "84330269c601a069db880ad933dbffaad244cc42691995270654520a1aed0206",
+   "source_id": "hub_spaces_szlholdings",
+   "source_kind": "hub_observation",
+   "status": "OK",
+   "visibility": "public"
+  },
+  {
+   "age_s": 203,
+   "freshness": "FRESH",
+   "max_age_s": 86400,
+   "observed_at": "2026-12-04T05:10:20Z",
+   "observed_at_basis": "capture_manifest",
+   "origin_url": "https://huggingface.co/api/models?author=SZLHOLDINGS&limit=1000",
+   "path": "https://huggingface.co/api/models?author=SZLHOLDINGS&limit=1000",
+   "pin_mode": "per_build_observation",
+   "reason": null,
+   "receipt_schema": null,
+   "sha256": "e04c568c50ed89670cb97bc23e8773fbe3ae1507bca22d8b9ad12bee0d1c1ede",
+   "source_id": "hub_models_szlholdings",
+   "source_kind": "hub_observation",
+   "status": "OK",
+   "visibility": "public"
+  },
+  {
+   "age_s": 203,
+   "freshness": "FRESH",
+   "max_age_s": 86400,
+   "observed_at": "2026-12-04T05:10:20Z",
+   "observed_at_basis": "capture_manifest",
+   "origin_url": "https://huggingface.co/api/datasets?author=SZLHOLDINGS&limit=1000",
+   "path": "https://huggingface.co/api/datasets?author=SZLHOLDINGS&limit=1000",
+   "pin_mode": "per_build_observation",
+   "reason": null,
+   "receipt_schema": null,
+   "sha256": "ee18842da04af0ab8713f8ea48584e9e94021683991c7f4fa0edbf6c1e4089fe",
+   "source_id": "hub_datasets_szlholdings",
+   "source_kind": "hub_observation",
+   "status": "OK",
+   "visibility": "public"
+  },
+  {
+   "age_s": 225,
+   "embedded_copies": [
+    {
+     "canonical_equal": false,
+     "copy_id": "salad-f87e2e484d95.json",
+     "display": "UNKNOWN",
+     "embedded_sha256": "af7e9b2bb83e4fc095c9348a0798514749a3623965baf8df6ed59c8b69ad12ef",
+     "source_ref": "https://huggingface.co/datasets/SZLHOLDINGS/frontier-54-runs/resolve/7d9e4371c835653992f167e4ce9c497fb4d24bb1/mesh/salad-f87e2e484d95.json",
+     "source_sha256": "504a180e02bd3bc9e37525faaa0841a093332446f94f706278f4f4512c132435",
+     "status": "MISMATCH"
+    },
+    {
+     "canonical_equal": true,
+     "copy_id": "salad-0027da4efa43.json",
+     "display": "OK",
+     "embedded_sha256": "46d8b8c26dd00c41b479eb7a587f5667adc8fdc8ed298cd4c79c86cec7a71d1b",
+     "source_ref": "https://huggingface.co/datasets/SZLHOLDINGS/frontier-54-runs/resolve/7d9e4371c835653992f167e4ce9c497fb4d24bb1/mesh/salad-0027da4efa43.json",
+     "source_sha256": "46d8b8c26dd00c41b479eb7a587f5667adc8fdc8ed298cd4c79c86cec7a71d1b",
+     "status": "OK"
+    },
+    {
+     "canonical_equal": true,
+     "copy_id": "salad-ff4176228941.json",
+     "display": "OK",
+     "embedded_sha256": "5031df22c90e224b1c4a914ecf88a272ad8cd22bc78745128292cbc68b357d1d",
+     "source_ref": "https://huggingface.co/datasets/SZLHOLDINGS/frontier-54-runs/resolve/7d9e4371c835653992f167e4ce9c497fb4d24bb1/mesh/salad-ff4176228941.json",
+     "source_sha256": "5031df22c90e224b1c4a914ecf88a272ad8cd22bc78745128292cbc68b357d1d",
+     "status": "OK"
+    },
+    {
+     "canonical_equal": true,
+     "copy_id": "salad-f6a5f9c96459.json",
+     "display": "UNKNOWN",
+     "embedded_sha256": "8a031fe1dc9d44bb65b1a0d38eccb4ff7130802d03bb3fa0b1db741e5900d4a4",
+     "source_ref": "https://huggingface.co/datasets/SZLHOLDINGS/frontier-54-runs/resolve/7d9e4371c835653992f167e4ce9c497fb4d24bb1/mesh/salad-f6a5f9c96459.json",
+     "source_sha256": "5f610ea36d2548919bd3a8465b6e301f86534d6546ae2592ea76b417b4d851b4",
+     "status": "MISMATCH"
+    },
+    {
+     "canonical_equal": true,
+     "copy_id": "salad-f6fee44a61a0.json",
+     "display": "UNKNOWN",
+     "embedded_sha256": "461142049575efb613cde891723520026f63f0a46d5576aead7bfebf7e6286f8",
+     "source_ref": "https://huggingface.co/datasets/SZLHOLDINGS/frontier-54-runs/resolve/7d9e4371c835653992f167e4ce9c497fb4d24bb1/mesh/salad-f6fee44a61a0.json",
+     "source_sha256": "6d44d74a91494224f93afb62b5f8c36a37e80d1b7be27855add95c2002a9f692",
+     "status": "MISMATCH"
+    },
+    {
+     "canonical_equal": true,
+     "copy_id": "salad-fb3accf5d1b8.json",
+     "display": "UNKNOWN",
+     "embedded_sha256": "8f5aa14eda345da9173676b88d4c603100cba2376d13e73e62d3d5b39e47cbae",
+     "source_ref": "https://huggingface.co/datasets/SZLHOLDINGS/frontier-54-runs/resolve/7d9e4371c835653992f167e4ce9c497fb4d24bb1/mesh/salad-fb3accf5d1b8.json",
+     "source_sha256": "1ca1fbb5ab6e9f3a83f867f54efefe5bbe39e6ac8ca9dbaad628b999b2063c79",
+     "status": "MISMATCH"
+    },
+    {
+     "canonical_equal": true,
+     "copy_id": "salad-00a4b23d3a6f.json",
+     "display": "UNKNOWN",
+     "embedded_sha256": "83690a6750e6f5fa07afe31ffdc4ed1ce5555ed7ed9b9a1ac0124287de6a6079",
+     "source_ref": "https://huggingface.co/datasets/SZLHOLDINGS/frontier-54-runs/resolve/7d9e4371c835653992f167e4ce9c497fb4d24bb1/mesh/salad-00a4b23d3a6f.json",
+     "source_sha256": "37ae8d474ca0761a182aeca89ac3266e8ab77fd9207b00af60e042c8402a4f33",
+     "status": "MISMATCH"
+    },
+    {
+     "canonical_equal": true,
+     "copy_id": "salad-003095b7c5b2.json",
+     "display": "UNKNOWN",
+     "embedded_sha256": "0dce0327b5abe7d84fc32011106a3e646f93351dedf227ef93fc0b5ef40e6887",
+     "source_ref": "https://huggingface.co/datasets/SZLHOLDINGS/frontier-54-runs/resolve/7d9e4371c835653992f167e4ce9c497fb4d24bb1/mesh/salad-003095b7c5b2.json",
+     "source_sha256": "da7e1af44d00c6688f14fee1ed499c1f3cc611ee6a47ba7fbd829dbb59abd35b",
+     "status": "MISMATCH"
+    },
+    {
+     "canonical_equal": true,
+     "copy_id": "salad-009e70eb17e1.json",
+     "display": "OK",
+     "embedded_sha256": "e34605d33a19e9f3cf8ba38a3575e1920786d5994a74aa8ac342bbebf6b700fe",
+     "source_ref": "https://huggingface.co/datasets/SZLHOLDINGS/frontier-54-runs/resolve/7d9e4371c835653992f167e4ce9c497fb4d24bb1/mesh/salad-009e70eb17e1.json",
+     "source_sha256": "e34605d33a19e9f3cf8ba38a3575e1920786d5994a74aa8ac342bbebf6b700fe",
+     "status": "OK"
+    },
+    {
+     "canonical_equal": true,
+     "copy_id": "salad-003a88092fa5.json",
+     "display": "UNKNOWN",
+     "embedded_sha256": "c256901997298d06509b0454f7910f0f951c0a29d24c2ebc1b1b3aa478443228",
+     "source_ref": "https://huggingface.co/datasets/SZLHOLDINGS/frontier-54-runs/resolve/7d9e4371c835653992f167e4ce9c497fb4d24bb1/mesh/salad-003a88092fa5.json",
+     "source_sha256": "e36b7770753cdd5fb69857e080b2c1012f05a9cccb7acf8bfd630b065f7c84f2",
+     "status": "MISMATCH"
+    },
+    {
+     "canonical_equal": true,
+     "copy_id": "salad-0021b78692cb.json",
+     "display": "UNKNOWN",
+     "embedded_sha256": "f7b8705a532c9230480ecef4247ac4c3b66db5ab7a6574fa0ab22d87f0323970",
+     "source_ref": "https://huggingface.co/datasets/SZLHOLDINGS/frontier-54-runs/resolve/7d9e4371c835653992f167e4ce9c497fb4d24bb1/mesh/salad-0021b78692cb.json",
+     "source_sha256": "d3b38b9ed5aae13db771ea15fe045618aa25ea7ff8867327688b7adc1487c614",
+     "status": "MISMATCH"
+    }
+   ],
+   "freshness": "FRESH",
+   "max_age_s": 7776000,
+   "observed_at": "2026-12-04T05:09:59Z",
+   "observed_at_basis": "file_mtime",
+   "origin_url": "https://huggingface.co/spaces/SZLHOLDINGS/khipu-hologram/resolve/c707d81c6a521c335a5e62d50a87dc9c26012068/index.html",
+   "path": "https://huggingface.co/spaces/SZLHOLDINGS/khipu-hologram/resolve/c707d81c6a521c335a5e62d50a87dc9c26012068/index.html",
+   "pin_mode": "fixed_sha256",
+   "reason": null,
+   "receipt_schema": null,
+   "sha256": "35a3926e67ece2fb585f8ec95461d60bb682e644126130a1db323046d4fc4a53",
+   "source_id": "khipu_hologram_index",
+   "source_kind": "embedded_copy_host",
+   "status": "OK",
+   "visibility": "public"
+  }
+ ]
+}

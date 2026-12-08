@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640">
+<rect width="640" height="640" fill="#04060e"/>
+<circle cx="233.8" cy="425.53" r="4.91" fill="none" stroke="hsl(110,80%,75%)" stroke-width="1.1"/>
+<circle cx="142.55" cy="330.44" r="2.44" fill="none" stroke="hsl(121,80%,47%)" stroke-width="1.1"/>
+<circle cx="227.98" cy="425.68" r="6.04" fill="none" stroke="hsl(132,80%,69%)" stroke-width="1.1"/>
+<circle cx="306.25" cy="370.62" r="2.06" fill="none" stroke="hsl(143,80%,68%)" stroke-width="1.1"/>
+<circle cx="128.6" cy="296.36" r="2.69" fill="none" stroke="hsl(154,80%,38%)" stroke-width="1.1"/>
+<circle cx="382.38" cy="444.38" r="4.48" fill="none" stroke="hsl(165,80%,38%)" stroke-width="1.1"/>
+<circle cx="250.32" cy="262.28" r="6.05" fill="none" stroke="hsl(176,80%,75%)" stroke-width="1.1"/>
+<circle cx="237.79" cy="344.82" r="4.08" fill="none" stroke="hsl(187,80%,81%)" stroke-width="1.1"/>
+<circle cx="454.22" cy="376.91" r="3.7" fill="none" stroke="hsl(198,80%,35%)" stroke-width="1.1"/>
+<circle cx="205.64" cy="211.83" r="2.89" fill="none" stroke="hsl(209,80%,79%)" stroke-width="1.1"/>
+<circle cx="412.49" cy="387.39" r="3.55" fill="none" stroke="hsl(220,80%,75%)" stroke-width="1.1"/>
+<circle cx="410.45" cy="260.42" r="5.44" fill="none" stroke="hsl(231,80%,62%)" stroke-width="1.1"/>
+<circle cx="278.16" cy="244.74" r="5.37" fill="none" stroke="hsl(242,80%,40%)" stroke-width="1.1"/>
+<circle cx="516.92" cy="347.05" r="3.19" fill="none" stroke="hsl(253,80%,77%)" stroke-width="1.1"/>
+<circle cx="362.65" cy="193.39" r="3.01" fill="none" stroke="hsl(264,80%,36%)" stroke-width="1.1"/>
+<circle cx="427.26" cy="279.8" r="4.03" fill="none" stroke="hsl(275,80%,47%)" stroke-width="1.1"/>
+<circle cx="491.41" cy="250.6" r="3.82" fill="none" stroke="hsl(286,80%,65%)" stroke-width="1.1"/>
+<text x="20" y="30" fill="#9fe8ff" font-family="monospace" font-size="14">estate-holo</text>
+<text x="20" y="615" fill="#5f7fa8" font-family="monospace" font-size="11"> szl-holo-card/v1.1-ds-sp head d9ab20015a manifest 7efa31a229c744f6</text>
+</svg>
