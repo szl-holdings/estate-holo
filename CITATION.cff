@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata in this file."
+title: "estate-holo"
+abstract: "Backing repo for HF Space SZLHOLDINGS/estate-holo (szl-holdings estate alignment, LAP133 fire)"
+type: software
+authors:
+  - name: "SZL Holdings"
+repository-code: "https://github.com/szl-holdings/estate-holo"
+license: Apache-2.0

@@ -2,10 +2,21 @@
 
 Operational GitHub-side source mirror of the Hugging Face Space [SZLHOLDINGS/estate-holo](https://huggingface.co/spaces/SZLHOLDINGS/estate-holo), wired by the estate wiring lap on 2026-12-08. This repo carries the Space frontend, backend and Dockerfile so the app builds and runs from GitHub, aligned with the live Space.
 
+## Scope and data boundary
+
+The excerpt does not state a clinical or data-acceptance boundary. Non-clinical status, exclusion of patient data or PHI, and synthetic-only status are UNKNOWN. The stated scope is an operational GitHub-side source mirror of the Hugging Face Space, carrying its frontend, backend and Dockerfile.
+
 ## Run it
 
 - ```bash
 docker build -t estate-holo . && docker run -p 7860:7860 estate-holo
+## What this is NOT
+
+- The hologram is not a measured topology; node positions are procedural and use a Fibonacci sphere.
+- Failed pulls do not produce fabricated nodes; failures become UNAVAILABLE blobs and the client renders the offline chip.
+- The GitHub mirror is not a complete copy of every Space artifact: 15 text files were mirrored, binaries remain on the Space, and skipped content was not fabricated.
+- Public visibility is not automatic; the Space was private at creation and public visibility is owner-gated.
+
 ```
 - Live instance: https://huggingface.co/spaces/SZLHOLDINGS/estate-holo
 
