@@ -1,3 +1,15 @@
+---
+title: SZL Live Estate Hologram
+emoji: ⚡
+colorFrom: indigo
+colorTo: gray
+sdk: docker
+app_port: 7860
+pinned: false
+license: apache-2.0
+short_description: Live SZLHOLDINGS estate hologram. Fail-closed.
+---
+
 # estate-holo (GitHub backing repo: WIRED)
 
 Operational GitHub-side source mirror of the Hugging Face Space [SZLHOLDINGS/estate-holo](https://huggingface.co/spaces/SZLHOLDINGS/estate-holo), wired by the estate wiring lap on 2026-12-08. This repo carries the Space frontend, backend and Dockerfile so the app builds and runs from GitHub, aligned with the live Space.
@@ -81,7 +93,8 @@ Live 3D constellation of the SZLHOLDINGS Hugging Face estate (models + spaces), 
 
 A receipt-bearing dataset of the [SZL Holdings](https://huggingface.co/SZLHOLDINGS) estate: every artifact family carries its dated audit and source links.
 
-- **Repo:** [SZLHOLDINGS/estate-holo](https://huggingface.co/SZLHOLDINGS/estate-holo)
+- **Space:** [SZLHOLDINGS/estate-holo](https://huggingface.co/spaces/SZLHOLDINGS/estate-holo)
+- **Source (GitHub, source of truth):** [szl-holdings/estate-holo](https://github.com/szl-holdings/estate-holo)
 - **Canonical source:** https://github.com/szl-holdings (org)
 
 <p><img src="assets/szl-card/mesh-receipts.svg" alt="Receipt families" width="720" /></p>
