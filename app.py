@@ -60,6 +60,19 @@ class Handler(BaseHTTPRequestHandler):
             body = HTML.read_bytes() if HTML.exists() else b"<h1>estate-holo</h1>"
             self._send(200, body, "text/html; charset=utf-8")
             return
+        static_assets = {
+            "/szl-space-hologram.css": ("szl-space-hologram.css", "text/css; charset=utf-8"),
+            "/szl-space-hologram.js": ("szl-space-hologram.js", "text/javascript; charset=utf-8"),
+        }
+        if path in static_assets:
+            name, ctype = static_assets[path]
+            try:
+                body = Path(__file__).with_name(name).read_bytes()
+            except FileNotFoundError:
+                self._send(404, b'{"error":"not found"}', "application/json")
+                return
+            self._send(200, body, ctype)
+            return
         if path == "/api/estate":
             self._send(200, json.dumps(estate()).encode(), "application/json")
             return
