@@ -67,6 +67,8 @@ class Handler(BaseHTTPRequestHandler):
         # Host is not chosen (HOST_OPTIONS.md). /api/receipt-feed is an alias for the feed JSON.
         allow = {
             "/szl_receipt_feed_client.js": ("szl_receipt_feed_client.js", "text/javascript; charset=utf-8"),
+            "/szl-space-hologram.css": ("szl-space-hologram.css", "text/css; charset=utf-8"),
+            "/szl-space-hologram.js": ("szl-space-hologram.js", "text/javascript; charset=utf-8"),
             "/receipt-feed.public.json": ("receipt-feed.public.json", "application/json"),
             "/space_node_map.json": ("space_node_map.json", "application/json"),
             "/api/receipt-feed": ("receipt-feed.public.json", "application/json"),

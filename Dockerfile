@@ -6,5 +6,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PORT=7860
 COPY app.py ./app.py
 COPY index.html ./index.html
 COPY szl_receipt_feed_client.js receipt-feed.public.json space_node_map.json ./
+COPY szl-space-hologram.css szl-space-hologram.js ./
 EXPOSE 7860
 CMD ["python", "-u", "app.py"]
