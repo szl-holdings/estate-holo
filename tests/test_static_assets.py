@@ -20,6 +20,7 @@ class DockerSurface(unittest.TestCase):
                 for source in sources:
                     self.assertEqual(pathlib.Path(source).name, source)
                     self.assertIn(destination, ("./", "./" + source))
+                    self.assertFalse((stage / source).exists(), f"duplicate COPY: {source}")
                     shutil.copyfile(ROOT / source, stage / source)
             script = """
 import http.client, json, pathlib, threading
@@ -61,8 +62,16 @@ try:
     check(get("/%2e%2e/szl-space-hologram.css")[0] == 404, "encoded traversal")
     code, _, body = get("/healthz")
     check(code == 200 and json.loads(body)["status"] == "PROCESS_ALIVE", "liveness label")
-    pathlib.Path("szl-space-hologram.css").unlink()
-    check(get("/szl-space-hologram.css")[0] == 404, "missing new asset")
+    check(get("/unlisted.css")[0] == 404, "unknown asset")
+    for name in ("szl-space-hologram.css", "szl-space-hologram.js"):
+        pathlib.Path(name).unlink()
+        code, ct, body = get("/" + name)
+        check((code, ct) == (503, "application/json"), (name, code, ct))
+        check(json.loads(body) == {
+            "schema": "szl.spaces.receipt-feed/v1.1",
+            "error": "feed_unavailable",
+            "display": "UNKNOWN",
+        }, (name, body))
     pathlib.Path("receipt-feed.public.json").unlink()
     code, _, body = get("/api/receipt-feed")
     check(code == 503 and json.loads(body)["display"] == "UNKNOWN", "missing feed contract")
