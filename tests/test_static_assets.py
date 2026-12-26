@@ -32,6 +32,18 @@ thread.start()
 def check(condition, message):
     if not condition:
         raise AssertionError(message)
+def check_head(path, expected):
+    import socket
+    with socket.create_connection(("127.0.0.1", server.server_port), timeout=3) as s:
+        s.sendall(("HEAD " + path + " HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n").encode("ascii"))
+        raw = s.makefile("rb").read(65536)
+    headers, sep, body = raw.partition(b"\\r\\n\\r\\n")
+    check(sep and not body, (path, "HEAD body"))
+    lines = headers.decode("iso-8859-1").split("\\r\\n")
+    code, ctype, data = expected
+    check(int(lines[0].split()[1]) == code, (path, "HEAD status"))
+    check("Content-Type: " + ctype in lines, (path, "HEAD type"))
+    check("Content-Length: " + str(len(data)) in lines, (path, "HEAD length"))
 def get(path):
     conn = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=3)
     try:
@@ -56,7 +68,10 @@ try:
         check(code == 200, (path, code))
         check(ct == ctype, (path, ct))
         check(body == pathlib.Path(name).read_bytes(), (path, "bytes"))
+        check_head(path + "?v=1", (code, ct, body))
         check(get(path + "?v=1") == (code, ct, body), (path, "query"))
+    for path in ("/", "/index.html", "/healthz", "/app.py", "/../szl-space-hologram.css"):
+        check_head(path, get(path))
     check(get("/app.py")[0] == 404, "source exposed")
     check(get("/../szl-space-hologram.css")[0] == 404, "traversal")
     check(get("/%2e%2e/szl-space-hologram.css")[0] == 404, "encoded traversal")
@@ -66,6 +81,7 @@ try:
     for name in ("szl-space-hologram.css", "szl-space-hologram.js"):
         pathlib.Path(name).unlink()
         code, ct, body = get("/" + name)
+        check_head("/" + name, (code, ct, body))
         check((code, ct) == (503, "application/json"), (name, code, ct))
         check(json.loads(body) == {
             "schema": "szl.spaces.receipt-feed/v1.1",
