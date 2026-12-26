@@ -37,12 +37,19 @@ test('WebGL draws after linking, distinguishes failures and recovers on reopen',
   const origin = 'https://estate.invalid';
   const root = path.resolve(__dirname, '..');
   let offline = false;
+  const now = Math.floor(Date.now() / 1000);
+  const metadata = {status: 'REPORTED', pages: 1, observed_at: now, max_age_s: 86400};
+  const inventory = {
+    public_models: {...metadata, count: 104},
+    public_spaces: {...metadata, count: 88, observed_at: now - 86401},
+    public_datasets: {...metadata, count: 17, status: 'UNKNOWN'},
+  };
   await page.route('**/*', route => {
     const url = new URL(route.request().url());
     if (url.origin !== origin || route.request().method() !== 'GET') return route.abort();
     if (url.pathname === '/api/estate') {
       return route.fulfill(offline ? {status: 503, json: {}} :
-        {json: {models: ['sample/a'], spaces: ['sample/b']}});
+        {json: {inventory, models: ['sample/a'], spaces: ['sample/b']}});
     }
     const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
     if (!['index.html', 'szl-space-hologram.css', 'szl-space-hologram.js',
@@ -63,6 +70,7 @@ test('WebGL draws after linking, distinguishes failures and recovers on reopen',
     if (mode === 'normal') {
       assert.match(await hud.innerText(), /rendered nodes 2/);
       assert.ok(initial > 0);
+      assert.match(await hud.innerText(), /public models 104 · public datasets UNKNOWN · public Spaces UNKNOWN/);
     } else {
       assert.match(await hud.innerText(), offline ? /ESTATE UNREACHABLE/ : /3D VIEW UNAVAILABLE/);
       assert.equal(initial, 0);

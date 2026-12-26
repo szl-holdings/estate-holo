@@ -288,16 +288,33 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
       // Inventory figures come from estate_public_inventory (REPORTED Hub listings) or UNKNOWN.
       chip("rendered nodes " + labels.length + " (render cap 96)", "ok");
       chip("Hub listing (REPORTED, not a receipt) — layout procedural, not measured", "note");
-      if (window.SZLReceiptFeed) {
-        SZLReceiptFeed.loadAll().then(function (pair) {
-          var sid = SZLReceiptFeed.spaceId();
-          var f = function (name) { return SZLReceiptFeed.figureForSpace(pair.feed, pair.map, sid, "estate_public_inventory", name).display; };
-          chip("public models " + f("public_models") + " · public datasets " + f("public_datasets") +
-               " · public Spaces " + f("public_spaces") + " (Hub listing, REPORTED, not a receipt)", "note");
-        });
-      } else {
-        chip("public models UNKNOWN · public datasets UNKNOWN · public Spaces UNKNOWN", "off");
+      // Totals describe complete anonymous Hub listings, not the capped graph
+      // or the independently archived receipt feed. Expire even in an open tab.
+      var inventory = payload.inventory || {};
+      var line = document.createElement("span");
+      line.className = "holo-chip note";
+      $(HUD_ID).appendChild(line);
+      function showInventory() {
+        var oldest = Infinity;
+        function figure(kind) {
+          var row = inventory["public_" + kind];
+          if (!row || row.status !== "REPORTED" || !Number.isSafeInteger(row.count) || row.count < 0 ||
+              !Number.isSafeInteger(row.observed_at) || row.max_age_s !== 86400 ||
+              !Number.isInteger(row.pages) || row.pages < 1 || row.pages > 10) return "UNKNOWN";
+          var stamp = row.observed_at * 1000;
+          var age = Date.now() - stamp;
+          if (age < -60000 || age >= row.max_age_s * 1000) return "UNKNOWN";
+          oldest = Math.min(oldest, stamp);
+          return String(row.count);
+        }
+        line.textContent = "public models " + figure("models") + " · public datasets " +
+          figure("datasets") + " · public Spaces " + figure("spaces");
+        if (Number.isFinite(oldest)) {
+          line.textContent += " · Hub listing REPORTED · oldest source " + new Date(oldest).toISOString();
+          setTimeout(showInventory, Math.max(1, oldest + 86400000 - Date.now()));
+        }
       }
+      showInventory();
       render(0);
       if (!REDUCED) { st.raf = requestAnimationFrame(frame); }
     }).catch(function () {
