@@ -36,7 +36,7 @@ p{margin:0;max-width:640px;text-align:center;font-size:13px;line-height:1.6;colo
 </head>
 <body>
 <h1>SZL ESTATE HOLOGRAM</h1>
-<p>Hub listing of public SZLHOLDINGS models, datasets, and Spaces (REPORTED, not a receipt; UNKNOWN if the feed is unavailable). Node positions are procedural, not a measured topology. Fails closed when the listing is unreachable ΓÇö never fabricated nodes.</p>
+<p>Hub listing of public SZLHOLDINGS models, datasets, and Spaces (REPORTED, not a receipt; UNKNOWN if the feed is unavailable). Node positions are procedural, not a measured topology. Fails closed when the listing is unreachable — never fabricated nodes.</p>
 
 <button id="holo-fab" type="button" aria-haspopup="dialog" aria-controls="holo-panel">3D HOLO</button>
 <section id="holo-panel" role="dialog" aria-modal="true" aria-label="3D holographic estate constellation" aria-hidden="true">
@@ -47,7 +47,7 @@ p{margin:0;max-width:640px;text-align:center;font-size:13px;line-height:1.6;colo
 <div id="holo-hud" role="status" aria-live="polite"></div>
 <div id="holo-tip" aria-hidden="true"></div>
 </div>
-<p class="holo-note">Hub listing (REPORTED, not a receipt) ΓÇö node positions are procedural, never a measured topology. Estate labels only; no candidate text crosses this surface.</p>
+<p class="holo-note">Hub listing (REPORTED, not a receipt) — node positions are procedural, never a measured topology. Estate labels only; no candidate text crosses this surface.</p>
 </section>
 
 <script>
@@ -287,16 +287,16 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
       // draft (Inti, rebased to v1.1): labels.length is capped at 96; show it as "rendered".
       // Inventory figures come from estate_public_inventory (REPORTED Hub listings) or UNKNOWN.
       chip("rendered nodes " + labels.length + " (render cap 96)", "ok");
-      chip("Hub listing (REPORTED, not a receipt) ΓÇö layout procedural, not measured", "note");
+      chip("Hub listing (REPORTED, not a receipt) — layout procedural, not measured", "note");
       if (window.SZLReceiptFeed) {
         SZLReceiptFeed.loadAll().then(function (pair) {
           var sid = SZLReceiptFeed.spaceId();
           var f = function (name) { return SZLReceiptFeed.figureForSpace(pair.feed, pair.map, sid, "estate_public_inventory", name).display; };
-          chip("public models " + f("public_models") + " ┬╖ public datasets " + f("public_datasets") +
-               " ┬╖ public Spaces " + f("public_spaces") + " (Hub listing, REPORTED, not a receipt)", "note");
+          chip("public models " + f("public_models") + " · public datasets " + f("public_datasets") +
+               " · public Spaces " + f("public_spaces") + " (Hub listing, REPORTED, not a receipt)", "note");
         });
       } else {
-        chip("public models UNKNOWN ┬╖ public datasets UNKNOWN ┬╖ public Spaces UNKNOWN", "off");
+        chip("public models UNKNOWN · public datasets UNKNOWN · public Spaces UNKNOWN", "off");
       }
       render(0);
       if (!REDUCED) { st.raf = requestAnimationFrame(frame); }
