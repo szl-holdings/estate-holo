@@ -121,7 +121,7 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
   var VSH =
     "attribute vec3 aPos;" +
     "attribute float aSeed;" +
-    "uniform float uTime;" +
+    "uniform mediump float uTime;" +
     "uniform float uRotX;" +
     "uniform float uRotY;" +
     "uniform float uZoom;" +
@@ -140,7 +140,7 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
     "}";
   var FSH =
     "precision mediump float;" +
-    "uniform float uTime;" +
+    "uniform mediump float uTime;" +
     "varying float vSeed;" +
     "void main() {" +
     "  vec2 c = gl_PointCoord - 0.5;" +
@@ -175,13 +175,14 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
     if (!canvas) { throw new Error("canvas missing"); }
     var gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
     if (!gl) { throw new Error("webgl unavailable"); }
-    st.gl = gl;
     var prog = gl.createProgram();
     gl.attachShader(prog, compile(gl, gl.VERTEX_SHADER, VSH));
     gl.attachShader(prog, compile(gl, gl.FRAGMENT_SHADER, FSH));
     gl.linkProgram(prog);
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { throw new Error("link"); }
     gl.useProgram(prog);
+    // Publish the context only with a successfully linked program.
+    st.gl = gl;
     st.prog = prog;
     var n = labels.length;
     var pos = new Float32Array(n * 4);
@@ -273,9 +274,13 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
   function build() {
     if (st.built || st.building) { return; }
     st.building = true;
+    var haveListing = false;
+    $(HUD_ID).replaceChildren();
+    $(OFFLINE_ID).hidden = true;
     fetchFeed().then(function (payload) {
       var labels = collectNodes(payload);
       if (!labels.length) { throw new Error("no catalog nodes"); }
+      haveListing = true;
       buildScene(labels);
       st.built = true;
       sizeRenderer();
@@ -297,8 +302,13 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
       if (!REDUCED) { st.raf = requestAnimationFrame(frame); }
     }).catch(function () {
       var off = $(OFFLINE_ID);
-      if (off) { off.hidden = false; }
-      chip("ESTATE UNREACHABLE - failing closed", "off");
+      st.gl = null;
+      st.prog = null;
+      st.built = false;
+      var reason = haveListing ? "3D VIEW UNAVAILABLE - catalog received" : "ESTATE UNREACHABLE - failing closed";
+      if (off) { off.textContent = reason; off.hidden = false; }
+      $(HUD_ID).replaceChildren();
+      chip(reason, "off");
     }).then(function () { st.building = false; });
   }
 
