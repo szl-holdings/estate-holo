@@ -35,6 +35,7 @@ const document={readyState:"complete",activeElement:null,body:{contains(){return
  getElementById(id){return nodes[id];},createElement(){return node();},addEventListener(){}};
 const window={matchMedia(){return {matches:true};},addEventListener(){}};
 const context={console,document,window,Date:Clock,AbortController,Map,Set,
+ performance:{now:()=>now},
  setTimeout(fn,delay){const id=++seq;timers.set(id,{fn,at:now+delay});return id;},
  clearTimeout(id){timers.delete(id);},cancelAnimationFrame(){},
  fetch(url,{signal}){assert.equal(url,"/api/estate");return new Promise((resolve,reject)=>{
@@ -73,6 +74,13 @@ async function testLifecycle(){
  timedOut.resolve(fixture(1,1,"late-timeout")); await flush();
  assert.equal(nodes["holo-list-items"].children.length,0,"late current generation must not admit records");
  assert.match(nodes["holo-offline"].textContent,/ESTATE UNREACHABLE/);
+ // Even if the timeout callback is not dispatched, the elapsed deadline holds.
+ nodes["holo-close"].emit("click"); nodes["holo-fab"].emit("click");
+ const delayedTimer=pending[4]; now+=12001;
+ assert.equal(delayedTimer.signal.aborted,false,"callback deliberately not dispatched");
+ delayedTimer.resolve(fixture(1,1,"late-clock")); await flush();
+ assert.equal(nodes["holo-list-items"].children.length,0,"elapsed deadline must reject late catalog");
+ assert.match(nodes["holo-offline"].textContent,/ESTATE UNREACHABLE/);
  // Test actual CPU projection against shader geometry at wide/tall viewports.
  const pstart=script.indexOf("function updateProjection("), pend=script.indexOf("function clearScene(",pstart);
  const projection=script.slice(pstart,pend);
@@ -94,6 +102,6 @@ async function testLifecycle(){
  const st={prog:{},lineBuf:"edges",posBuf:"nodes",edges:192,labels:Array(193).fill("synthetic"),rotX:0,rotY:0,zoom:2};
  vm.runInNewContext(script.slice(start,end)+";render_body(gl,0);",{gl,st,updateProjection(){}});
  assert.deepEqual(calls,[{mode:1,count:384,pos:"edges",seed:"edges"},{mode:0,count:193,pos:"nodes",seed:"nodes"}]);
- console.log("Lifecycle: close, late response, 193-record no-GL fallback, expiry, timeout, wide/tall projection, distinct vertex buffers PASS");
+ console.log("Lifecycle: close, late response, 193-record no-GL fallback, expiry, timeout, elapsed deadline, wide/tall projection, distinct vertex buffers PASS");
 }
 testLifecycle().catch(err=>{console.error(err);process.exitCode=1;});

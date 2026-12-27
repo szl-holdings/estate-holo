@@ -360,12 +360,13 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
     st.building = true;
     var generation = ++st.generation, haveListing = false;
     st.abort = new AbortController();
-    var signal = st.abort.signal, timeout = setTimeout(function () { st.abort && signal === st.abort.signal && st.abort.abort(); }, 12000);
+    var signal = st.abort.signal, deadline = performance.now() + 12000;
+    var timeout = setTimeout(function () { st.abort && signal === st.abort.signal && st.abort.abort(); }, 12000);
     $(HUD_ID).replaceChildren();
     $(OFFLINE_ID).hidden = true;
     fetchFeed(signal).then(function (payload) {
       if (!st.open || generation !== st.generation) return;
-      if (signal.aborted) throw new Error("catalog request expired");
+      if (signal.aborted || performance.now() >= deadline) throw new Error("catalog request expired");
       var graph = collectNodes(payload, Date.now());
       if (!graph.nodes.length) throw new Error("no fresh catalog nodes");
       haveListing = true;
