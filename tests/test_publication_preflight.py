@@ -1,4 +1,5 @@
 import hashlib
+import importlib.util
 import json
 import os
 import subprocess
@@ -7,8 +8,18 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from publication_preflight import (propose, PreflightError, PATHS, MAX_FILE,
-                                   SCHEMA, DOCKERFILE_BLOB)
+# Match the other isolated-mode tests: load the exact adjacent source file,
+# rather than importing from the current working directory or PYTHONPATH.
+SPEC = importlib.util.spec_from_file_location(
+    "publication_preflight", Path(__file__).resolve().parents[1] / "publication_preflight.py")
+preflight = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(preflight)
+propose = preflight.propose
+PreflightError = preflight.PreflightError
+PATHS = preflight.PATHS
+MAX_FILE = preflight.MAX_FILE
+SCHEMA = preflight.SCHEMA
+DOCKERFILE_BLOB = preflight.DOCKERFILE_BLOB
 
 DOCKERFILE = b"""# SZL Live Estate Hologram - Hugging Face Space. Stdlib HTTP only.
 FROM mirror.gcr.io/library/python:3.12-slim
