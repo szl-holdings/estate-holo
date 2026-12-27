@@ -6,7 +6,7 @@ const path = require('node:path');
 const {chromium} = require('playwright');
 
 test('WebGL draws after linking, distinguishes failures and recovers on reopen', async t => {
-  const browser = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader',
+  const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader',
                                                 '--enable-unsafe-swiftshader']});
   t.after(() => browser.close());
   const page = await browser.newPage({reducedMotion: 'reduce', serviceWorkers: 'block'});
@@ -44,12 +44,18 @@ test('WebGL draws after linking, distinguishes failures and recovers on reopen',
     public_spaces: {...metadata, count: 88, observed_at: now - 86401},
     public_datasets: {...metadata, count: 17, status: 'UNKNOWN'},
   };
-  await page.route('**/*', route => {
+  const owner = "org:SZLHOLDINGS";
+  const nodes = [{id: owner,kind:"organization",label:"SZLHOLDINGS"},
+    {id:"model:SZLHOLDINGS/a",kind:"model",label:"SZLHOLDINGS/a",observed_at:now},
+    {id:"space:SZLHOLDINGS/b",kind:"space",label:"SZLHOLDINGS/b",observed_at:now-86401}];
+  const graph = {schema:"szl.estate-holo.catalog-graph/v1",scope:"PUBLIC_LISTING_METADATA_ONLY",
+    nodes,edges:nodes.slice(1).map(n=>({source:owner,target:n.id,kind:"OBSERVED_NAMESPACE_MEMBER"}))};
+  await page.route('**/*' , route => {
     const url = new URL(route.request().url());
     if (url.origin !== origin || route.request().method() !== 'GET') return route.abort();
     if (url.pathname === '/api/estate') {
       return route.fulfill(offline ? {status: 503, json: {}} :
-        {json: {inventory, models: ['sample/a'], spaces: ['sample/b']}});
+        {json: {inventory, models: ['SZLHOLDINGS/a'], spaces: ['SZLHOLDINGS/b'], graph}});
     }
     const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
     if (!['index.html', 'szl-space-hologram.css', 'szl-space-hologram.js',
@@ -69,11 +75,14 @@ test('WebGL draws after linking, distinguishes failures and recovers on reopen',
     const initial = await page.evaluate(() => window.draws);
     if (mode === 'normal') {
       assert.match(await hud.innerText(), /rendered nodes 2/);
+      assert.match(await hud.innerText(), /1 reported namespace membership links/);
+      assert.equal(await page.locator('#holo-list-items li').count(), 2);
       assert.ok(initial > 0);
       assert.match(await hud.innerText(), /public models 104 · public datasets UNKNOWN · public Spaces UNKNOWN/);
     } else {
       assert.match(await hud.innerText(), offline ? /ESTATE UNREACHABLE/ : /3D VIEW UNAVAILABLE/);
       assert.equal(initial, 0);
+      assert.equal(await page.locator('#holo-list-items li').count(), offline ? 0 : 2);
     }
     await page.setViewportSize({width: 320, height: 720});
     if (mode === 'normal') await page.waitForFunction(n => window.draws > n, initial);

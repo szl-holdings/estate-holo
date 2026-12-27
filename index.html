@@ -20,7 +20,8 @@
 #holo-hud{position:absolute;left:0;right:0;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:0 12px;pointer-events:none}
 .holo-chip{font:700 10.5px/1.6 ui-monospace,monospace;color:var(--muted,#a9b4d0);background:rgba(13,18,33,.72);border:1px solid var(--line,#2a3350);border-radius:999px;padding:4px 12px}
 .holo-chip.ok{color:#9ef0c0}.holo-chip.off{color:#ffb36b}.holo-chip.note{color:#ffd166}
-#holo-tip{position:absolute;opacity:0;pointer-events:none;background:#041018;color:#9ef0c0;border-radius:6px;padding:3px 8px;font:700 11px/1.4 ui-monospace,monospace;transform:translate(-50%,-160%)}
+#holo-list{max-height:22vh;overflow:auto;padding:8px 16px;border-top:1px solid var(--line,#2a3350);font:12px/1.5 system-ui,sans-serif}
+ #holo-list ul{margin:6px 0;padding-left:22px}#holo-tip{position:absolute;opacity:0;pointer-events:none;background:#041018;color:#9ef0c0;border-radius:6px;padding:3px 8px;font:700 11px/1.4 ui-monospace,monospace;transform:translate(-50%,-160%)}
 .holo-note{margin:0;padding:10px 16px;border-top:1px solid var(--line,#2a3350);color:var(--muted,#a9b4d0);font:12px/1.5 system-ui,sans-serif}
 @media (max-width:640px){#holo-panel{inset:2vh 2vw}#holo-fab{padding:10px 12px}}
 @media (prefers-reduced-motion: reduce){#holo-fab,#holo-panel,#holo-tip{transition:none;animation:none}}
@@ -47,7 +48,8 @@ p{margin:0;max-width:640px;text-align:center;font-size:13px;line-height:1.6;colo
 <div id="holo-hud" role="status" aria-live="polite"></div>
 <div id="holo-tip" aria-hidden="true"></div>
 </div>
-<p class="holo-note">Hub listing (REPORTED, not a receipt) — node positions are procedural, never a measured topology. Estate labels only; no candidate text crosses this surface.</p>
+<details id="holo-list"><summary id="holo-list-summary">Accessible catalog records</summary><ul id="holo-list-items"></ul></details>
+<p class="holo-note">Hub listing (REPORTED, not a receipt) — procedural layout, not a measured topology. Lines indicate reported namespace membership only; never dependencies or training. Dataset totals remain count-only.</p>
 </section>
 
 <script>
@@ -70,7 +72,7 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
   var OFFLINE_ID = "holo-offline";
   var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var st = { open: false, built: false, building: false, gl: null, prog: null,
-             posBuf: null, lineBuf: null, labels: [], proj: [],
+             posBuf: null, lineBuf: null, labels: [], proj: [], positions: [], edges: 0, expires: 0, timer: 0, generation: 0, abort: null,
              rotX: 0.18, rotY: 0, zoom: 2.1, drag: false, lx: 0, ly: 0,
              lastFocus: null, raf: 0, ro: null };
 
@@ -85,33 +87,67 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
     hud.appendChild(s);
   }
 
-  function collectNodes(payload) {
-    var nodes = [];
-    var raw = payload || {};
-    var buckets = [];
-    if (raw && !raw._unavailable) {
-      buckets.push(raw.models);
-      buckets.push(raw.spaces);
-    }
-    for (var b = 0; b < buckets.length; b++) {
-      var list = buckets[b];
-      if (Object.prototype.toString.call(list) !== "[object Array]") { continue; }
-      for (var i = 0; i < list.length; i++) {
-        if (nodes.length >= 96) { break; }
-        var e = list[i];
-        var nm = (e && typeof e === "object") ? (e.id || e.name) : e;
-        if (nm) { nodes.push(String(nm)); }
+  function collectNodes(payload, now) {
+    // Only the backend's typed graph may establish membership; never infer
+    // model-to-model or model-to-Space relationships from array order.
+    var empty = {nodes: [], edges: [], expires: 0};
+    var g = payload && payload.graph, inventory = payload && payload.inventory;
+    if (!g || !inventory || g.schema !== "szl.estate-holo.catalog-graph/v1" ||
+        g.scope !== "PUBLIC_LISTING_METADATA_ONLY" || !Array.isArray(g.nodes) ||
+        !Array.isArray(g.edges) || g.nodes.length > 201 || g.edges.length > 200) return empty;
+    var owner = "org:SZLHOLDINGS", ids = new Map(), accepted = new Map(), seenIds = new Set(), expires = Infinity;
+    for (var n of g.nodes) {
+      if (!n || typeof n.id !== "string" || seenIds.has(n.id.toLowerCase())) return empty;
+      seenIds.add(n.id.toLowerCase()); ids.set(n.id, n);
+      if (n.id === owner) {
+        if (n.kind !== "organization" || n.label !== "SZLHOLDINGS") return empty;
+        continue;
       }
-      if (nodes.length >= 96) { break; }
+      var plural = n.kind === "model" ? "models" : n.kind === "space" ? "spaces" : null;
+      if (!plural || typeof n.label !== "string" ||
+          !/^SZLHOLDINGS\/[A-Za-z0-9_.-]{1,96}$/.test(n.label) ||
+          n.id !== n.kind + ":" + n.label) return empty;
+      var summary = inventory["public_" + plural], labels = payload[plural];
+      if (!summary || summary.status !== "REPORTED" || !Array.isArray(labels) ||
+          labels.length > 100 || !labels.includes(n.label) ||
+          !Number.isSafeInteger(summary.count) || summary.count < labels.length ||
+          !Number.isSafeInteger(summary.observed_at) || n.observed_at !== summary.observed_at ||
+          summary.max_age_s !== 86400 || !Number.isInteger(summary.pages) ||
+          summary.pages < 1 || summary.pages > 10) continue;
+      var stamp = summary.observed_at * 1000;
+      if (now - stamp < -60000 || now - stamp >= 86400000) continue;
+      accepted.set(n.id, n);
+      expires = Math.min(expires, stamp + 86400000);
     }
-    return nodes;
+    if (!ids.has(owner) || !accepted.size) return empty;
+    // Complete within each backend-provided bounded list; never allow a graph
+    // silently dropping a valid label from a fresh type bucket.
+    for (var kind of ["model", "space"]) {
+      var plural = kind === "model" ? "models" : "spaces";
+      var summary = inventory["public_" + plural], labels = payload[plural];
+      if (!summary || summary.status !== "REPORTED" || !Array.isArray(labels) ||
+          !Number.isSafeInteger(summary.observed_at)) continue;
+      var age = now - summary.observed_at * 1000;
+      if (age < -60000 || age >= 86400000) continue;
+      if (labels.length > 100 || new Set(labels.map(x => String(x).toLowerCase())).size !== labels.length ||
+          labels.some(label => !accepted.has(kind + ":" + label))) return empty;
+    }
+    var edges = [], seen = new Set();
+    for (var e of g.edges) {
+      if (!e || e.kind !== "OBSERVED_NAMESPACE_MEMBER" || e.source !== owner ||
+          e.target === owner || !ids.has(e.target) || seen.has(e.target)) return empty;
+      seen.add(e.target);
+      if (accepted.has(e.target)) edges.push(e);
+    }
+    if (edges.length !== accepted.size) return empty;
+    return {nodes: [ids.get(owner)].concat(Array.from(accepted.values())), edges: edges, expires: expires};
   }
 
-  function fetchFeed() {
+  function fetchFeed(signal) {
     return fetch(FEED, {
       headers: { accept: "application/json" },
       credentials: "same-origin",
-      cache: "no-store"
+      cache: "no-store", signal: signal
     }).then(function (res) {
       if (!res.ok) { throw new Error("HTTP " + res.status); }
       return res.json();
@@ -126,6 +162,7 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
     "uniform float uRotY;" +
     "uniform float uZoom;" +
     "uniform float uDpr;" +
+    "uniform float uAspect;" +
     "varying float vSeed;" +
     "void main() {" +
     "  vSeed = aSeed;" +
@@ -134,24 +171,26 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
     "  vec3 p = aPos;" +
     "  p = vec3(p.x, p.y * cx - p.z * sx, p.y * sx + p.z * cx);" +
     "  p = vec3(p.x * cy + p.z * sy, p.y, -p.x * sy + p.z * cy);" +
-    "  gl_Position = vec4(p.x / uZoom, p.y / uZoom, 0.0, 1.0);" +
-    "  float pulse = 0.75 + 0.25 * sin(uTime * 2.0 + aSeed * 6.2831);" +
+    "  gl_Position = vec4(p.x / uZoom / max(1.0, uAspect), p.y / uZoom * min(1.0, uAspect), 0.0, 1.0);" +
+    "  float pulse = 1.0;" +
     "  gl_PointSize = 1.9 * pulse * (5.6 / uZoom) * uDpr;" +
     "}";
   var FSH =
     "precision mediump float;" +
+    "uniform float uEdge;" +
     "uniform mediump float uTime;" +
     "varying float vSeed;" +
     "void main() {" +
-    "  vec2 c = gl_PointCoord - 0.5;" +
+    "  if (uEdge > 0.5) { gl_FragColor = vec4(0.30, 0.55, 0.70, 0.32); return; }" +
+     "  vec2 c = gl_PointCoord - 0.5;" +
     "  float d = length(c);" +
-    "  float a = smoothstep(0.5, 0.04, d);" +
-    "  float scan = 0.82 + 0.18 * sin(vSeed * 40.0 - uTime * 5.0);" +
+    "  float a = 1.0 - smoothstep(0.04, 0.5, d);" +
+    "  float scan = 1.0;" +
     "  vec3 teal = vec3(0.35, 0.82, 1.0);" +
     "  vec3 gold = vec3(1.0, 0.82, 0.40);" +
     "  vec3 rose = vec3(1.0, 0.36, 0.56);" +
     "  vec3 col = vSeed < 0.5 ? mix(teal, gold, vSeed * 2.0) : mix(gold, rose, (vSeed - 0.5) * 2.0);" +
-    "  float alpha = a * scan * (0.55 + 0.45 * sin(uTime * 1.7 + vSeed * 12.566));" +
+    "  float alpha = a * scan;" +
     "  if (alpha < 0.015) { discard; }" +
     "  gl_FragColor = vec4(col, alpha);" +
     "}";
@@ -166,39 +205,57 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
     var sh = gl.createShader(kind);
     gl.shaderSource(sh, src);
     gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { throw new Error("shader"); }
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { gl.deleteShader(sh); throw new Error("shader"); }
     return sh;
   }
 
-  function buildScene(labels) {
+  function buildScene(graph) {
     var canvas = $(CANVAS_ID);
     if (!canvas) { throw new Error("canvas missing"); }
     var gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
     if (!gl) { throw new Error("webgl unavailable"); }
     var prog = gl.createProgram();
-    gl.attachShader(prog, compile(gl, gl.VERTEX_SHADER, VSH));
-    gl.attachShader(prog, compile(gl, gl.FRAGMENT_SHADER, FSH));
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { throw new Error("link"); }
+    var vertex = null, fragment = null;
+    try {
+      vertex = compile(gl, gl.VERTEX_SHADER, VSH);
+      fragment = compile(gl, gl.FRAGMENT_SHADER, FSH);
+      gl.attachShader(prog, vertex); gl.attachShader(prog, fragment);
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error("link");
+    } catch (err) {
+      gl.deleteProgram(prog); throw err;
+    } finally {
+      if (vertex) gl.deleteShader(vertex);
+      if (fragment) gl.deleteShader(fragment);
+    }
     gl.useProgram(prog);
     // Publish the context only with a successfully linked program.
     st.gl = gl;
     st.prog = prog;
-    var n = labels.length;
-    var pos = new Float32Array(n * 4);
-    st.labels = labels;
-    st.proj = [];
+    var n = graph.nodes.length;
+    var pos = new Float32Array(n * 4), byId = new Map();
+    st.labels = graph.nodes.map(function (node) { return node.kind + ": " + node.label; });
+    st.positions = []; st.proj = [];
+    var groups = {model: graph.nodes.filter(function (x) { return x.kind === "model"; }),
+                  space: graph.nodes.filter(function (x) { return x.kind === "space"; })};
     for (var i = 0; i < n; i++) {
-      var p = fib(i, n, 1.0);
-      pos[i * 4] = p[0]; pos[i * 4 + 1] = p[1]; pos[i * 4 + 2] = p[2];
-      pos[i * 4 + 3] = (i % 97) / 97;
+      var node = graph.nodes[i], p = [0, 0, 0], seed = 0.5;
+      if (node.kind !== "organization") {
+        var group = groups[node.kind];
+        p = fib(group.indexOf(node), group.length, node.kind === "model" ? 0.74 : 1.25);
+        seed = node.kind === "model" ? 0 : 1;
+      }
+      byId.set(node.id, i);
+      st.positions.push(p);
+      pos.set([p[0], p[1], p[2], seed], i * 4);
       st.proj.push([0, 0]);
     }
     var lp = [];
-    for (var k = 0; k < n - 1; k++) {
-      lp.push(pos[k * 4], pos[k * 4 + 1], pos[k * 4 + 2], pos[k * 4 + 3],
-              pos[(k + 1) * 4], pos[(k + 1) * 4 + 1], pos[(k + 1) * 4 + 2], pos[(k + 1) * 4 + 3]);
+    for (var edge of graph.edges) {
+      var from = byId.get(edge.source) * 4, to = byId.get(edge.target) * 4;
+      lp.push(...pos.subarray(from, from + 4), ...pos.subarray(to, to + 4));
     }
+    st.edges = graph.edges.length;
     st.posBuf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, st.posBuf);
     gl.bufferData(gl.ARRAY_BUFFER, pos, gl.STATIC_DRAW);
@@ -220,14 +277,16 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
     var panel = $(PANEL_ID), canvas = $(CANVAS_ID);
     if (!panel || !canvas || !st.gl) { return; }
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var w = Math.max(1, panel.clientWidth), h = Math.max(1, panel.clientHeight - 90);
+    var w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     st.gl.viewport(0, 0, canvas.width, canvas.height);
     st.gl.uniform1f(st.gl.getUniformLocation(st.prog, "uDpr"), dpr);
+    st.gl.uniform1f(st.gl.getUniformLocation(st.prog, "uAspect"), w / h);
   }
 
   function render(t) {
+    if (st.expires && Date.now() >= st.expires) { expireScene(); return; }
     if (!st.gl) { return; }
     var gl = st.gl;
     gl.useProgram(st.prog);
@@ -241,10 +300,17 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
     gl.uniform1f(gl.getUniformLocation(st.prog, "uRotY"), st.rotY);
     gl.uniform1f(gl.getUniformLocation(st.prog, "uZoom"), st.zoom);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.bindBuffer(gl.ARRAY_BUFFER, st.posBuf);
+    function bind(buf) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.vertexAttribPointer(gl.getAttribLocation(st.prog, "aPos"), 3, gl.FLOAT, false, 16, 0);
+      gl.vertexAttribPointer(gl.getAttribLocation(st.prog, "aSeed"), 1, gl.FLOAT, false, 16, 12);
+    }
+    gl.uniform1f(gl.getUniformLocation(st.prog, "uEdge"), 1);
+    bind(st.lineBuf);
+    gl.drawArrays(gl.LINES, 0, st.edges * 2);
+    gl.uniform1f(gl.getUniformLocation(st.prog, "uEdge"), 0);
+    bind(st.posBuf);
     gl.drawArrays(gl.POINTS, 0, st.labels.length);
-    gl.bindBuffer(gl.ARRAY_BUFFER, st.lineBuf);
-    gl.drawArrays(gl.LINES, 0, Math.max(0, (st.labels.length - 1) * 2));
     updateProjection();
   }
 
@@ -254,7 +320,7 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
     var cx = Math.cos(st.rotX), sx = Math.sin(st.rotX);
     var cy = Math.cos(st.rotY), sy = Math.sin(st.rotY);
     for (var i = 0; i < st.labels.length; i++) {
-      var p = fib(i, st.labels.length, 1.0);
+      var p = st.positions[i];
       var y1 = p[1] * cx - p[2] * sx;
       var z1 = p[1] * sx + p[2] * cx;
       var x2 = p[0] * cy + z1 * sy;
@@ -263,70 +329,87 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
     }
   }
 
-  function frame(now) {
-    if (!st.open || !st.gl) { return; }
-    var t = now / 1000;
-    if (!REDUCED && !st.drag) { st.rotY += 0.0022; }
-    render(t);
-    if (!REDUCED) { st.raf = requestAnimationFrame(frame); }
+  function clearScene() {
+    if (st.timer) { clearTimeout(st.timer); st.timer = 0; }
+    if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
+    if (st.gl) {
+      st.gl.clear(st.gl.COLOR_BUFFER_BIT);
+      if (st.posBuf) st.gl.deleteBuffer(st.posBuf);
+      if (st.lineBuf) st.gl.deleteBuffer(st.lineBuf);
+      if (st.prog) st.gl.deleteProgram(st.prog);
+    }
+    st.gl = null; st.prog = null; st.posBuf = null; st.lineBuf = null;
+    st.labels = []; st.positions = []; st.proj = []; st.edges = 0; st.built = false;
+    st.expires = 0; $("holo-list-items").replaceChildren();
+    $(TIP_ID).style.opacity = 0;
+  }
+
+  function expireScene() {
+    clearScene();
+    var off = $(OFFLINE_ID);
+    off.textContent = "ESTATE LISTING EXPIRED - reopen to refresh";
+    off.hidden = false;
+    $(HUD_ID).replaceChildren();
+    chip(off.textContent, "off");
   }
 
   function build() {
-    if (st.built || st.building) { return; }
+    if (st.building) return;
     st.building = true;
-    var haveListing = false;
+    var generation = ++st.generation, haveListing = false;
+    st.abort = new AbortController();
+    var signal = st.abort.signal, timeout = setTimeout(function () { st.abort && signal === st.abort.signal && st.abort.abort(); }, 12000);
     $(HUD_ID).replaceChildren();
     $(OFFLINE_ID).hidden = true;
-    fetchFeed().then(function (payload) {
-      var labels = collectNodes(payload);
-      if (!labels.length) { throw new Error("no catalog nodes"); }
+    fetchFeed(signal).then(function (payload) {
+      if (!st.open || generation !== st.generation) return;
+      var graph = collectNodes(payload, Date.now());
+      if (!graph.nodes.length) throw new Error("no fresh catalog nodes");
       haveListing = true;
-      buildScene(labels);
-      st.built = true;
-      sizeRenderer();
-      // draft (Inti, rebased to v1.1): labels.length is capped at 96; show it as "rendered".
-      // Inventory figures come from estate_public_inventory (REPORTED Hub listings) or UNKNOWN.
-      chip("rendered nodes " + labels.length + " (render cap 96)", "ok");
-      chip("Hub listing (REPORTED, not a receipt) — layout procedural, not measured", "note");
-      // Totals describe complete anonymous Hub listings, not the capped graph
-      // or the independently archived receipt feed. Expire even in an open tab.
-      var inventory = payload.inventory || {};
-      var line = document.createElement("span");
-      line.className = "holo-chip note";
-      $(HUD_ID).appendChild(line);
-      function showInventory() {
-        var oldest = Infinity;
-        function figure(kind) {
-          var row = inventory["public_" + kind];
-          if (!row || row.status !== "REPORTED" || !Number.isSafeInteger(row.count) || row.count < 0 ||
-              !Number.isSafeInteger(row.observed_at) || row.max_age_s !== 86400 ||
-              !Number.isInteger(row.pages) || row.pages < 1 || row.pages > 10) return "UNKNOWN";
-          var stamp = row.observed_at * 1000;
-          var age = Date.now() - stamp;
-          if (age < -60000 || age >= row.max_age_s * 1000) return "UNKNOWN";
-          oldest = Math.min(oldest, stamp);
-          return String(row.count);
-        }
-        line.textContent = "public models " + figure("models") + " · public datasets " +
-          figure("datasets") + " · public Spaces " + figure("spaces");
-        if (Number.isFinite(oldest)) {
-          line.textContent += " · Hub listing REPORTED · oldest source " + new Date(oldest).toISOString();
-          setTimeout(showInventory, Math.max(1, oldest + 86400000 - Date.now()));
+      st.expires = graph.expires;
+      for (var kind of ["models", "spaces", "datasets"]) {
+        var meta = payload.inventory["public_" + kind];
+        if (meta && meta.status === "REPORTED" && Number.isSafeInteger(meta.observed_at) &&
+            meta.max_age_s === 86400 && meta.observed_at * 1000 + 86400000 > Date.now()) {
+          st.expires = Math.min(st.expires, meta.observed_at * 1000 + 86400000);
         }
       }
-      showInventory();
+      for (var node of graph.nodes) {
+        var li = document.createElement("li");
+        li.textContent = node.kind + ": " + node.label +
+          (node.observed_at ? " · observed " + new Date(node.observed_at * 1000).toISOString() : "");
+        $("holo-list-items").appendChild(li);
+      }
+      st.timer = setTimeout(expireScene, Math.max(1, st.expires - Date.now()));
+      buildScene(graph);
+      st.built = true;
+      sizeRenderer();
+      chip("rendered nodes " + graph.nodes.length + " (up to 201)", "ok");
+      chip(graph.edges.length + " reported namespace membership links", "note");
+      chip("Hub listing (REPORTED, not a receipt) — layout procedural, not measured", "note");
+      var inventory = payload.inventory || {};
+      function figure(kind) {
+        var row = inventory["public_" + kind];
+        if (!row || row.status !== "REPORTED" || !Number.isSafeInteger(row.count) || row.count < 0 ||
+            !Number.isSafeInteger(row.observed_at) || row.max_age_s !== 86400 ||
+            !Number.isInteger(row.pages) || row.pages < 1 || row.pages > 10) return "UNKNOWN";
+        var age = Date.now() - row.observed_at * 1000;
+        return age < -60000 || age >= 86400000 ? "UNKNOWN" : String(row.count);
+      }
+      chip("public models " + figure("models") + " · public datasets " + figure("datasets") +
+           " · public Spaces " + figure("spaces"), "note");
       render(0);
-      if (!REDUCED) { st.raf = requestAnimationFrame(frame); }
     }).catch(function () {
+      if (!st.open || generation !== st.generation) return;
+      // The accessible accepted records remain visible for renderer failures.
       var off = $(OFFLINE_ID);
-      st.gl = null;
-      st.prog = null;
-      st.built = false;
       var reason = haveListing ? "3D VIEW UNAVAILABLE - catalog received" : "ESTATE UNREACHABLE - failing closed";
-      if (off) { off.textContent = reason; off.hidden = false; }
-      $(HUD_ID).replaceChildren();
-      chip(reason, "off");
-    }).then(function () { st.building = false; });
+      off.textContent = reason; off.hidden = false;
+      $(HUD_ID).replaceChildren(); chip(reason, "off");
+    }).finally(function () {
+      clearTimeout(timeout);
+      if (generation === st.generation) { st.building = false; st.abort = null; }
+    });
   }
 
   function openPanel() {
@@ -336,7 +419,7 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
     st.lastFocus = document.activeElement;
     panel.classList.add("open");
     panel.setAttribute("aria-hidden", "false");
-    if (!st.built) { build(); } else { sizeRenderer(); render(0); if (!REDUCED) { st.raf = requestAnimationFrame(frame); } }
+    clearScene(); build();
     var closeBtn = $("holo-close");
     if (closeBtn) { closeBtn.focus({ preventScroll: true }); }
   }
@@ -345,6 +428,9 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
     var panel = $(PANEL_ID);
     if (!panel) { return; }
     st.open = false;
+    st.generation++;
+    if (st.abort) st.abort.abort();
+    st.abort = null; st.building = false; clearScene();
     panel.classList.remove("open");
     panel.setAttribute("aria-hidden", "true");
     if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
@@ -356,15 +442,37 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
     if (!fab || !panel || !canvas) { return; }
     fab.addEventListener("click", function () { if (st.open) { closePanel(); } else { openPanel(); } });
     $("holo-close").addEventListener("click", closePanel);
+    document.addEventListener("visibilitychange", function () { if (st.open && st.expires && Date.now() >= st.expires) expireScene(); });
     panel.addEventListener("keydown", function (e) {
       if (e.key === "Escape") { closePanel(); return; }
       if (e.key === "Tab") {
-        var focusables = [$("holo-close"), $(CANVAS_ID)].filter(Boolean);
+        var focusables = [$("holo-close"), $(CANVAS_ID), $("holo-list-summary")].filter(Boolean);
         var idx = focusables.indexOf(document.activeElement);
         e.preventDefault();
         var next = e.shiftKey ? focusables[(idx - 1 + focusables.length) % focusables.length] : focusables[(idx + 1) % focusables.length];
         if (next) { next.focus({ preventScroll: true }); }
       }
+    });
+    canvas.addEventListener("webglcontextlost", function (e) {
+      e.preventDefault();
+      st.gl = null; st.prog = null; st.posBuf = null; st.lineBuf = null; st.built = false;
+      st.proj = []; $(TIP_ID).style.opacity = 0;
+      if (st.open) {
+        var off = $(OFFLINE_ID);
+        off.textContent = "3D CONTEXT LOST - catalog records remain available; reopen to refresh";
+        off.hidden = false;
+      }
+    });
+    canvas.addEventListener("keydown", function (e) {
+      if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","+","-"].includes(e.key)) return;
+      e.preventDefault();
+      if (e.key === "ArrowLeft") st.rotY -= .1;
+      if (e.key === "ArrowRight") st.rotY += .1;
+      if (e.key === "ArrowUp") st.rotX = Math.max(-1.2, st.rotX - .1);
+      if (e.key === "ArrowDown") st.rotX = Math.min(1.2, st.rotX + .1);
+      if (e.key === "+") st.zoom = Math.max(1.2, st.zoom - .1);
+      if (e.key === "-") st.zoom = Math.min(6, st.zoom + .1);
+      render(0);
     });
     canvas.addEventListener("pointerdown", function (e) {
       st.drag = true; st.lx = e.clientX; st.ly = e.clientY;
@@ -374,12 +482,14 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
       st.drag = false;
       try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
     });
+    canvas.addEventListener("pointercancel", function () { st.drag = false; });
     canvas.addEventListener("pointermove", function (e) {
+      if (st.expires && Date.now() >= st.expires) { expireScene(); return; }
       if (st.drag) {
         st.rotY += (e.clientX - st.lx) * 0.006;
         st.rotX = Math.max(-1.2, Math.min(1.2, st.rotX + (e.clientY - st.ly) * 0.006));
         st.lx = e.clientX; st.ly = e.clientY;
-        if (REDUCED) { render(0); }
+        render(0);
       }
       var tip = $(TIP_ID);
       if (!tip || !st.proj.length) { return; }
@@ -401,13 +511,13 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
     canvas.addEventListener("wheel", function (e) {
       e.preventDefault();
       st.zoom = Math.max(1.2, Math.min(6, st.zoom + e.deltaY * 0.0016));
-      if (REDUCED) { render(0); }
+      render(0);
     }, { passive: false });
     if (typeof ResizeObserver === "function") {
-      st.ro = new ResizeObserver(function () { if (st.open) { sizeRenderer(); if (REDUCED) { render(0); } } });
-      st.ro.observe(panel);
+      st.ro = new ResizeObserver(function () { if (st.open) { sizeRenderer(); render(0); } });
+      st.ro.observe(canvas);
     } else {
-      window.addEventListener("resize", function () { if (st.open) { sizeRenderer(); } });
+      window.addEventListener("resize", function () { if (st.open) { sizeRenderer(); render(0); } });
     }
   }
 

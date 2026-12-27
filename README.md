@@ -107,3 +107,15 @@ A receipt-bearing dataset of the [SZL Holdings](https://huggingface.co/SZLHOLDIN
 ## Governance provenance
 
 Governed asset of the SZLHOLDINGS estate (szl governance program, measured-truth doctrine); provenance receipts are published under github.com/szl-holdings governance repositories.
+
+### Typed public catalog graph
+
+The `/api/estate` response retains its bounded model and Space label arrays and adds
+`graph` (`szl.estate-holo.catalog-graph/v1`). The graph contains an organization
+node plus typed model and Space nodes, and only explicit
+`OBSERVED_NAMESPACE_MEMBER` edges. It does not assert dependency, deployment,
+model training, or provenance relations. Dataset inventory remains count-only.
+The WebGL panel validates freshness and graph coverage, uses a separate
+membership edge buffer, and displays the same accepted records in an accessible
+list when hardware rendering is unavailable. The layout is procedural.
+Reopening refreshes the listing; expiry clears the graph and count view.

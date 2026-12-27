@@ -93,3 +93,21 @@ class InventoryTests(unittest.TestCase):
             data = app.estate()
         self.open.assert_not_called()
         self.assertTrue(all(r == {"status": "UNKNOWN"} for r in data["inventory"].values()))
+
+    def test_graph_links_are_typed_namespace_membership_only(self):
+        self.open.side_effect = [reply([row("same")]), reply([row("same")]), reply([row("dataset")])]
+        result = app.estate()
+        graph = result["graph"]
+        self.assertEqual(graph["scope"], "PUBLIC_LISTING_METADATA_ONLY")
+        self.assertEqual([x["id"] for x in graph["nodes"]], [
+            "org:SZLHOLDINGS", "model:SZLHOLDINGS/same", "space:SZLHOLDINGS/same"])
+        self.assertEqual(len(graph["edges"]), 2)
+        for e in graph["edges"]:
+            self.assertEqual((e["source"], e["kind"]), ("org:SZLHOLDINGS", "OBSERVED_NAMESPACE_MEMBER"))
+        self.assertNotIn("SZLHOLDINGS/dataset", json.dumps(graph))
+
+    def test_graph_does_not_emit_failed_buckets(self):
+        self.open.side_effect = [reply([row("a"), row("b")]), reply([row("space")]), reply([row("dataset")])]
+        result = app.estate()
+        self.assertEqual([x["id"] for x in result["graph"]["nodes"]], ["org:SZLHOLDINGS", "space:SZLHOLDINGS/space"])
+        self.assertEqual(len(result["graph"]["edges"]), 1)
