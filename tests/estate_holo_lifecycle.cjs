@@ -66,6 +66,23 @@ async function testLifecycle(){
  assert.ok(stalled.signal.aborted,"bounded timeout abort");
  assert.match(nodes["holo-offline"].textContent,/ESTATE UNREACHABLE/);
  assert.equal(nodes["holo-list-items"].children.length,0);
+ // A transport may resolve even after timeout, without a new generation.
+ nodes["holo-close"].emit("click"); nodes["holo-fab"].emit("click");
+ const timedOut=pending[3]; tick(12000); await flush();
+ assert.ok(timedOut.signal.aborted);
+ timedOut.resolve(fixture(1,1,"late-timeout")); await flush();
+ assert.equal(nodes["holo-list-items"].children.length,0,"late current generation must not admit records");
+ assert.match(nodes["holo-offline"].textContent,/ESTATE UNREACHABLE/);
+ // Test actual CPU projection against shader geometry at wide/tall viewports.
+ const pstart=script.indexOf("function updateProjection("), pend=script.indexOf("function clearScene(",pstart);
+ const projection=script.slice(pstart,pend);
+ for(const [w,h,expected] of [[800,400,[500,100]],[400,800,[300,300]],[400,400,[300,100]]]){
+   const state={positions:[[1,1,0]],labels:["synthetic"],proj:[],rotX:0,rotY:0,zoom:2};
+   vm.runInNewContext(projection+";updateProjection();",
+      {st:state,CANVAS_ID:"canvas",$(){return {clientWidth:w,clientHeight:h};}});
+   assert.equal(state.proj[0][0],expected[0],"horizontal hit coordinate matches shader");
+   assert.equal(state.proj[0][1],expected[1],"vertical hit coordinate matches shader");
+ }
  // Verify the real render function rebinds attribute pointers after switching buffers.
  const start=script.indexOf("function render_body("),end=script.indexOf("function updateProjection(",start);
  const calls=[], attrs=new Map();let bound=null;
@@ -77,6 +94,6 @@ async function testLifecycle(){
  const st={prog:{},lineBuf:"edges",posBuf:"nodes",edges:192,labels:Array(193).fill("synthetic"),rotX:0,rotY:0,zoom:2};
  vm.runInNewContext(script.slice(start,end)+";render_body(gl,0);",{gl,st,updateProjection(){}});
  assert.deepEqual(calls,[{mode:1,count:384,pos:"edges",seed:"edges"},{mode:0,count:193,pos:"nodes",seed:"nodes"}]);
- console.log("Lifecycle: close, late response, 193-record no-GL fallback, expiry, timeout, distinct vertex buffers PASS");
+ console.log("Lifecycle: close, late response, 193-record no-GL fallback, expiry, timeout, wide/tall projection, distinct vertex buffers PASS");
 }
 testLifecycle().catch(err=>{console.error(err);process.exitCode=1;});

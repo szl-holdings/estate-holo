@@ -319,13 +319,15 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
     if (!canvas) { return; }
     var cx = Math.cos(st.rotX), sx = Math.sin(st.rotX);
     var cy = Math.cos(st.rotY), sy = Math.sin(st.rotY);
+    var aspect = Math.max(1, canvas.clientWidth) / Math.max(1, canvas.clientHeight);
     for (var i = 0; i < st.labels.length; i++) {
       var p = st.positions[i];
       var y1 = p[1] * cx - p[2] * sx;
       var z1 = p[1] * sx + p[2] * cx;
       var x2 = p[0] * cy + z1 * sy;
-      st.proj[i] = [((x2 / st.zoom) * 0.5 + 0.5) * canvas.clientWidth,
-                    ((-y1 / st.zoom) * 0.5 + 0.5) * canvas.clientHeight];
+      // Match the vertex shader's aspect transform for pointer hit testing.
+      st.proj[i] = [((x2 / st.zoom / Math.max(1, aspect)) * 0.5 + 0.5) * canvas.clientWidth,
+                    ((-y1 / st.zoom * Math.min(1, aspect)) * 0.5 + 0.5) * canvas.clientHeight];
     }
   }
 
@@ -363,6 +365,7 @@ window.SZL_SPACE_NODE_MAP_URL = "space_node_map.json";
     $(OFFLINE_ID).hidden = true;
     fetchFeed(signal).then(function (payload) {
       if (!st.open || generation !== st.generation) return;
+      if (signal.aborted) throw new Error("catalog request expired");
       var graph = collectNodes(payload, Date.now());
       if (!graph.nodes.length) throw new Error("no fresh catalog nodes");
       haveListing = true;
