@@ -41,3 +41,5 @@ jobs:
           python -O -B -m unittest discover -s tests -p test_estate_inventory.py -v
           python -B -m unittest discover -s tests -p test_holo3d_contract.py -v
           python -O -B -m unittest discover -s tests -p test_holo3d_contract.py -v
+          python -B -m unittest discover -s tests -p test_publication_preflight.py -v
+          python -O -B -m unittest discover -s tests -p test_publication_preflight.py -v
