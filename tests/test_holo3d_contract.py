@@ -90,6 +90,16 @@ console.log("typed graph tests passed");
         self.assertEqual(proc.returncode, 0, proc.stderr[-1000:])
         self.assertIn("typed graph tests passed", proc.stdout)
 
+    def test_lifecycle_and_buffer_contract_without_browser(self):
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("node unavailable")
+        result = subprocess.run(
+            [node, str(ROOT / "tests" / "estate_holo_lifecycle.cjs")],
+            capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr[-1500:])
+        self.assertIn("distinct vertex buffers PASS", result.stdout)
+
     def test_css_cosmetic_and_accessible(self):
         css, _ = holo_parts()
         self.assertIn("prefers-reduced-motion", css)
