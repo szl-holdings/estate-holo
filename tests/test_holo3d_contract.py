@@ -52,24 +52,53 @@ class Holo3dContract(unittest.TestCase):
         start = js.index("function collectNodes")
         end = js.index("function fetchFeed")
         source = js[start:end]
-        harness = (
-            source
-            + "var r1 = collectNodes({models: ['SZLHOLDINGS/a', 'SZLHOLDINGS/b'], spaces: ['SZLHOLDINGS/counsel']});"
-            + "var r2 = collectNodes({models: {_unavailable: 'x'}, spaces: null});"
-            + "var r3 = collectNodes(null);"
-            + "var big = []; for (var i = 0; i < 300; i++) { big.push('m' + i); }"
-            + "var r4 = collectNodes({models: big, spaces: []});"
-            + "var r5 = collectNodes({models: [{id: 'SZLHOLDINGS/x'}, {name: 'SZLHOLDINGS/y'}], spaces: []});"
-            + "console.log(r1.join(','));"
-            + "console.log(r2.length + ',' + r3.length + ',' + r4.length);"
-            + "console.log(r5.join(','));"
-        )
+        harness = source + r"""
+const assert = require('node:assert/strict');
+const now = 1800000000000, stamp = now / 1000, owner = "org:SZLHOLDINGS";
+function fixture(m=100,s=92) {
+  const models=Array.from({length:m},(_,i)=>"SZLHOLDINGS/m"+i);
+  const spaces=Array.from({length:s},(_,i)=>"SZLHOLDINGS/s"+i);
+  const nodes=[{id:owner,kind:"organization",label:"SZLHOLDINGS"}];
+  for (const [kind,labels] of [["model",models],["space",spaces]]) {
+    for (const label of labels) nodes.push({id:kind+":"+label,kind,label,observed_at:stamp});
+  }
+  const meta={status:"REPORTED",observed_at:stamp,max_age_s:86400,pages:1};
+  return {models,spaces,inventory:{public_models:{...meta,count:m},public_spaces:{...meta,count:s}},
+    graph:{schema:"szl.estate-holo.catalog-graph/v1",scope:"PUBLIC_LISTING_METADATA_ONLY",
+    nodes,edges:nodes.slice(1).map(n=>({source:owner,target:n.id,kind:"OBSERVED_NAMESPACE_MEMBER"}))}};
+}
+let p=fixture(), graph=collectNodes(p,now);
+assert.equal(graph.nodes.length,193);
+assert.equal(graph.edges.length,192);
+assert.equal(graph.nodes.filter(n=>n.kind==="space").length,92);
+assert.equal(graph.expires,now+86400000);
+p=fixture(1,1);p.inventory.public_spaces.observed_at=stamp-86400;p.graph.nodes[2].observed_at=stamp-86400;
+graph=collectNodes(p,now);assert.equal(graph.nodes.length,2);
+assert.equal(graph.edges.length,1);
+p=fixture(1,1);p.graph.edges[0].source=p.graph.nodes[2].id;
+assert.equal(collectNodes(p,now).nodes.length,0);
+p=fixture(1,1);p.graph.nodes[1].label="other/private";
+assert.equal(collectNodes(p,now).nodes.length,0);
+p=fixture(1,1);p.graph.edges.pop();assert.equal(collectNodes(p,now).nodes.length,0);
+p=fixture(1,1);p.graph.nodes.push(p.graph.nodes[2]);assert.equal(collectNodes(p,now).nodes.length,0);
+p=fixture(101,101);assert.equal(collectNodes(p,now).nodes.length,0);
+assert.equal(collectNodes({models:["SZLHOLDINGS/a"]},now).nodes.length,0);
+assert.equal(collectNodes(null,now).nodes.length,0);
+console.log("typed graph tests passed");
+"""
         proc = subprocess.run([node, "-e", harness], capture_output=True, text=True, timeout=60)
-        self.assertEqual(proc.returncode, 0, proc.stderr[-400:])
-        parts = proc.stdout.strip().splitlines()
-        self.assertEqual(parts[0], "SZLHOLDINGS/a,SZLHOLDINGS/b,SZLHOLDINGS/counsel")
-        self.assertEqual(parts[1], "0,0,96")
-        self.assertEqual(parts[2], "SZLHOLDINGS/x,SZLHOLDINGS/y")
+        self.assertEqual(proc.returncode, 0, proc.stderr[-1000:])
+        self.assertIn("typed graph tests passed", proc.stdout)
+
+    def test_lifecycle_and_buffer_contract_without_browser(self):
+        node = shutil.which("node")
+        if node is None:
+            self.skipTest("node unavailable")
+        result = subprocess.run(
+            [node, str(ROOT / "tests" / "estate_holo_lifecycle.cjs")],
+            capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr[-1500:])
+        self.assertIn("distinct vertex buffers PASS", result.stdout)
 
     def test_css_cosmetic_and_accessible(self):
         css, _ = holo_parts()

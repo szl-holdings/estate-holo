@@ -121,6 +121,27 @@ def public_listing(kind, deadline):
     raise ValueError("page budget exhausted")
 
 
+def catalog_graph(result):
+    """Typed, bounded public membership graph; no dependency or runtime claims."""
+    nodes, edges = [], []
+    owner = "org:SZLHOLDINGS"
+    for kind in ("models", "spaces"):
+        labels = result.get(kind)
+        summary = result["inventory"].get("public_" + kind, {})
+        if not isinstance(labels, list) or summary.get("status") != "REPORTED":
+            continue
+        singular = {"models": "model", "spaces": "space"}[kind]
+        for label in labels:
+            node_id = singular + ":" + label
+            nodes.append({"id": node_id, "kind": singular, "label": label,
+                          "observed_at": summary["observed_at"]})
+            edges.append({"source": owner, "target": node_id, "kind": "OBSERVED_NAMESPACE_MEMBER"})
+    if nodes:
+        nodes.insert(0, {"id": owner, "kind": "organization", "label": "SZLHOLDINGS"})
+    return {"schema": "szl.estate-holo.catalog-graph/v1", "scope": "PUBLIC_LISTING_METADATA_ONLY",
+            "nodes": nodes, "edges": edges}
+
+
 def estate():
     # Retain the v1 bounded label arrays. Counts have a separate, complete scope.
     inventory = {}
@@ -142,6 +163,7 @@ def estate():
         inventory[name] = summary
         if kind != "datasets":
             result[kind] = labels
+    result["graph"] = catalog_graph(result)
     return result
 
 

@@ -31,3 +31,13 @@ jobs:
           python-version: "3.12"
       - name: Stdlib HTTP regression
         run: python -B -m unittest discover -s tests -p test_static_assets.py -v
+      - name: Offline typed inventory and lifecycle regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --version
+          node tests/estate_holo_lifecycle.cjs
+          python -B -m unittest discover -s tests -p test_estate_inventory.py -v
+          python -O -B -m unittest discover -s tests -p test_estate_inventory.py -v
+          python -B -m unittest discover -s tests -p test_holo3d_contract.py -v
+          python -O -B -m unittest discover -s tests -p test_holo3d_contract.py -v
