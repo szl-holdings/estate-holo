@@ -1,0 +1,30 @@
+name: Evidence graph acceptance
+
+on:
+  push:
+    branches: [main, feat/evidence-graph-v2]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evidence-graph-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-capabilities:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Record what this runner's Chrome can do
+        run: node tests/browser/capabilities.mjs browser-capabilities
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: browser-capabilities
+          path: browser-capabilities
+          if-no-files-found: error
